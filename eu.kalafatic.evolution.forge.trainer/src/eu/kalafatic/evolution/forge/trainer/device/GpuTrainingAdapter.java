@@ -1,0 +1,1092 @@
+package eu.kalafatic.evolution.forge.trainer.device;
+
+import eu.kalafatic.evolution.forge.data.api.TrainingSample;
+import eu.kalafatic.evolution.forge.math.api.Tensor;
+import eu.kalafatic.evolution.forge.model.llm.EvoLlmModel;
+import eu.kalafatic.evolution.forge.trainer.api.TrainingCalibrationResult;
+import eu.kalafatic.evolution.forge.trainer.api.TrainingCheckpoint;
+import eu.kalafatic.evolution.forge.trainer.api.TrainingController;
+import eu.kalafatic.evolution.forge.trainer.api.TrainingWorkloadPlan;
+import eu.kalafatic.evolution.forge.trainer.api.TrainingWorkloadPlanner;
+import eu.kalafatic.evolution.forge.trainer.impl.llm.EvoLlmTrainer;
+import eu.kalafatic.evolution.gpu.trainer.GpuTrainingEngine;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * Adapter that connects the canonical {@link EvoLlmModel} to the existing EVO-CUDA
+ * backend ({@link GpuTrainingEngine}), so the real Forge training loop can run on GPU
+ * while keeping the model, tokenizer and dataset formats unchanged.
+ *
+ * <p>The adapter flattens the model's {@link Tensor} parameters into the GPU engine's
+ * flat weight layout (the parameter <em>order</em> is identical: embedding, then per
+ * block [attn_norm, WQ, WK, WV, WO, ffn_norm, W1, W3, W2], then output_norm, then the
+ * un-tied output head), runs forward/backward/AdamW on device, and writes the updated
+ * weights back into the same model. It does not re-implement the model architecture —
+ * the kernels are the existing {@link GpuTrainingEngine}.</p>
+ *
+ * <p>Training-loop semantics (shuffle seed, 10% validation split, micro-batch x
+ * gradient accumulation, MEAN_PER_TOKEN gradient normalisation, warmup + cosine LR
+ * schedule, rank-1 parameters excluded from weight decay) mirror {@link EvoLlmTrainer}
+ * so CPU and GPU runs are numerically comparable.</p>
+ */
+public class GpuTrainingAdapter {
+
+    private final EvoLlmModel model;
+    private final GpuTrainingEngine.Config gpuCfg;
+    private final List<Double> lossHistory = new ArrayList<>();
+    private final long parameterCount;
+    private float initialLr = 1e-3f;
+    private final float minLr = 5e-5f;
+    private final float weightDecay = 0.01f;
+
+    private int microBatchSize = 4;
+    private int accumulationSteps = 2;
+    private long baseSeed = 42L;
+    private float validationSplitRatio = 0.1f;
+    private volatile boolean stopRequested = false;
+    private final List<EvoLlmTrainer.ProgressListener> progressListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private String lastFailureReason;
+    private long forwardNanos;
+    private long backwardNanos;
+    private long optimizerNanos;
+    private long optimizerStepsExecuted;
+    private long transferNanos;
+    private int skippedWindows;
+    private final List<String> skippedWindowReasons = new ArrayList<>();
+
+    /**
+     * Reusable per-sample loss-mask scratch buffer (grown to the largest sequence length
+     * seen). The GPU training loop previously allocated a fresh {@code float[]} for every
+     * sample, producing ~915 MB of transient garbage over a 3-epoch refinement. The buffer
+     * is safe to reuse because {@code accumulate} and {@code forwardLoss} are synchronous
+     * (they copy the mask to device and synchronize before returning) and now transfer only
+     * {@code t} floats via the length-aware {@code memcpyHtoD}.
+     */
+    private float[] reusableLossMask = new float[0];
+    private TrainingCheckpoint resumeCheckpoint;
+    private float currentLr = initialLr;
+
+    // Dynamic-epoch (patience-based early stopping) state. Training continues while the
+    // validation (or train, when no validation split is present) loss improves, and stops
+    // when it stagnates for `earlyStoppingPatience` consecutive epochs, restoring the best
+    // checkpoint seen so far. This replaces a fixed epoch count with a measured stopping
+    // criterion.
+    private int earlyStoppingPatience = 3;
+    private double earlyStoppingMinDelta = 0.0005;
+    private boolean earlyStoppingEnabled = true;
+    private int bestEpoch = -1;
+    private double bestEpochLoss = Double.POSITIVE_INFINITY;
+    private float[] bestWeights;
+    private String earlyStopReason;
+    private int epochsTrained;
+
+    // Shared TrainingController used by the most recent train() run (created fresh per
+    // run from the adapter's policy settings). Stored as a field so captureCheckpoint()
+    // can persist its accumulated decision state and a resume can restore it.
+    private TrainingController trainingController;
+
+    // Dynamic training controller: adaptive learning rate (halve on stagnation) and
+    // divergence recovery (restore best checkpoint + halve LR on a loss spike).
+    private float lrMultiplier = 1.0f;
+    private double divergenceFactor = 2.0;
+    private boolean adaptiveLrEnabled = true;
+    private int reducedLrCount;
+    private int recoveryCount;
+
+    // Generalization-gap / overfitting tracking: a rising validation loss while training
+    // loss still falls is the overfitting signature (distinct from stagnation/divergence).
+    private double bestValLoss = Double.POSITIVE_INFINITY;
+    private double bestTrainLoss = Double.POSITIVE_INFINITY;
+    private double overfitRatio = 0.10;
+    private int overfitPatience = 2;
+    private double lastTrainValGap = Double.NaN;
+    private boolean overfitDetected;
+
+    public GpuTrainingAdapter(EvoLlmModel model) {
+        if (model == null) {
+            throw new IllegalArgumentException("EvoLlmModel cannot be null");
+        }
+        this.model = model;
+        this.gpuCfg = buildConfig(model);
+        this.parameterCount = model.parameters().stream().mapToLong(Tensor::getSize).sum();
+    }
+
+    private static GpuTrainingEngine.Config buildConfig(EvoLlmModel m) {
+        GpuTrainingEngine.Config c = new GpuTrainingEngine.Config();
+        c.vocabSize = m.getVocabSize();
+        c.dModel = m.getDModel();
+        c.numHeads = m.getNumHeads();
+        c.numBlocks = m.getNumBlocks();
+        c.dff = m.getDff();
+        c.maxSeqLen = Math.max(1, m.getMaxSeqLen());
+        c.useRoPE = m.getArchitecture().usesRoPE();
+        return c;
+    }
+
+    // ------------------------------------------------------------------
+    // Configuration (mirrors EvoLlmTrainer)
+    // ------------------------------------------------------------------
+    public void setMicroBatchSize(int microBatchSize) {
+        this.microBatchSize = Math.max(1, microBatchSize);
+    }
+
+    public void setAccumulationSteps(int steps) {
+        this.accumulationSteps = Math.max(1, steps);
+    }
+
+    public void setBaseSeed(long seed) {
+        this.baseSeed = seed;
+    }
+
+    /** Sets the initial learning rate (the cosine/warmup schedule starts from this). */
+    public void setInitialLearningRate(float lr) {
+        this.initialLr = lr > 0.0f ? lr : 1e-3f;
+    }
+
+    public float getInitialLearningRate() {
+        return initialLr;
+    }
+
+    /**
+     * Controls the internal train/validation split performed by this adapter. When the
+     * caller has already split the dataset (e.g. candidate screening pre-splits 80/20 and
+     * evaluates validation externally), set this to {@code 0.0f} so every provided sample
+     * is used for training and no sample is silently re-held-out. Default {@code 0.1f}
+     * preserves the standalone behaviour of {@link EvoLlmTrainer}.
+     */
+    public void setValidationSplitRatio(float ratio) {
+        this.validationSplitRatio = Math.max(0.0f, Math.min(0.5f, ratio));
+    }
+
+    public float getValidationSplitRatio() {
+        return validationSplitRatio;
+    }
+
+    /** Number of consecutive epochs with no improvement before training stops early. */
+    public void setEarlyStoppingPatience(int patience) {
+        this.earlyStoppingPatience = Math.max(1, patience);
+    }
+
+    /** Minimum validation-loss improvement (nats) that counts as "progress". */
+    public void setEarlyStoppingMinDelta(double minDelta) {
+        this.earlyStoppingMinDelta = Math.max(0.0, minDelta);
+    }
+
+    /** Enables/disables patience-based early stopping (default enabled). */
+    public void setEarlyStoppingEnabled(boolean enabled) {
+        this.earlyStoppingEnabled = enabled;
+    }
+
+    public boolean isEarlyStoppingEnabled() {
+        return earlyStoppingEnabled;
+    }
+
+    /** Epoch (1-based) with the best validation/train loss, or {@code -1}. */
+    public int getBestEpoch() {
+        return bestEpoch;
+    }
+
+    /** Best validation/train loss observed during the last {@link #train} run. */
+    public double getBestEpochLoss() {
+        return bestEpochLoss;
+    }
+
+    /** Human-readable reason for early stopping, or {@code null} when not triggered. */
+    public String getEarlyStopReason() {
+        return earlyStopReason;
+    }
+
+    /** Number of epochs actually executed in the last {@link #train} run. */
+    public int getEpochsTrained() {
+        return epochsTrained;
+    }
+
+    /** Enables adaptive learning-rate reduction on stagnation (default enabled). */
+    public void setAdaptiveLrEnabled(boolean enabled) {
+        this.adaptiveLrEnabled = enabled;
+    }
+
+    /** Loss ratio over the best-seen loss that counts as divergence (default 2.0). */
+    public void setDivergenceFactor(double factor) {
+        this.divergenceFactor = Math.max(1.0, factor);
+    }
+
+    /** Number of times the learning rate was halved in the last {@link #train} run. */
+    public int getReducedLrCount() {
+        return reducedLrCount;
+    }
+
+    /** Number of divergence recoveries performed in the last {@link #train} run. */
+    public int getRecoveryCount() {
+        return recoveryCount;
+    }
+
+    /** Validation-loss ratio above the best that counts as overfitting (default 0.10). */
+    public void setOverfitRatio(double ratio) {
+        this.overfitRatio = Math.max(0.0, ratio);
+    }
+
+    /** Consecutive overfitting epochs before stopping (default 2). */
+    public void setOverfitPatience(int patience) {
+        this.overfitPatience = Math.max(1, patience);
+    }
+
+    /** Whether the last {@link #train} run was stopped for overfitting. */
+    public boolean isOverfitDetected() {
+        return overfitDetected;
+    }
+
+    /** Last recorded train/validation generalization gap (val - train), or NaN. */
+    public double getLastTrainValGap() {
+        return lastTrainValGap;
+    }
+
+    /**
+     * Computes the authoritative {@link TrainingWorkloadPlan} for a dataset using the EXACT
+     * same validation split and batching semantics as {@link #train}, so the planned
+     * optimizer-step count and the executed step count always agree.
+     */
+    public TrainingWorkloadPlan planWorkload(List<TrainingSample> samples, int epochs) {
+        List<TrainingSample> dataset = new ArrayList<>(samples);
+        Collections.shuffle(dataset, new Random(baseSeed));
+        int valCount = (int) (dataset.size() * validationSplitRatio);
+        List<TrainingSample> trainSamples = new ArrayList<>(
+                dataset.subList(0, Math.max(1, dataset.size() - valCount)));
+        List<TrainingSample> valSamples = valCount > 0
+                ? new ArrayList<>(dataset.subList(dataset.size() - valCount, dataset.size()))
+                : Collections.emptyList();
+        return TrainingWorkloadPlanner.plan(trainSamples, valSamples, microBatchSize, accumulationSteps, epochs);
+    }
+
+    /**
+     * Runs the native GPU calibration benchmark against the adapter's actual model
+     * configuration and the requested sequence length / batch / accumulation, returning a
+     * backend-neutral {@link TrainingCalibrationResult} (so callers do not need a direct
+     * dependency on the GPU bundle). On any failure a non-finite result with an error is
+     * returned rather than propagating an exception.
+     */
+    public TrainingCalibrationResult calibrate(
+            int sequenceLength, int batchSize, int accumulationSteps, int warmupSteps, int measuredSteps) {
+        try {
+            eu.kalafatic.evolution.gpu.trainer.GpuCalibrationBenchmark.Config cfg =
+                    new eu.kalafatic.evolution.gpu.trainer.GpuCalibrationBenchmark.Config();
+            cfg.engine = gpuCfg;
+            cfg.sequenceLength = sequenceLength;
+            cfg.configuredBatchSize = batchSize;
+            cfg.accumulationSteps = accumulationSteps;
+            cfg.warmupSteps = warmupSteps;
+            cfg.measuredSteps = measuredSteps;
+            cfg.seed = baseSeed;
+            eu.kalafatic.evolution.gpu.trainer.GpuCalibrationResult r =
+                    new eu.kalafatic.evolution.gpu.trainer.GpuCalibrationBenchmark().calibrate(cfg);
+            return new TrainingCalibrationResult(
+                    r.tokensPerSecond, r.forwardMs, r.backwardMs, r.optimizerMs,
+                    r.peakVramBytes, r.gpuName, r.computeCapabilityMajor, r.computeCapabilityMinor,
+                    r.confidenceLabel, r.finite, r.errors.isEmpty() ? null : String.join("; ", r.errors));
+        } catch (Throwable t) {
+            return new TrainingCalibrationResult(0.0, 0.0, 0.0, 0.0, 0L, "", 0, 0, "LOW", false, t.toString());
+        }
+    }
+
+    /**
+     * Configures a checkpoint to resume from. When set, the next {@link #train} call
+     * restores model weights, AdamW moments and the optimizer step counter from the
+     * checkpoint before continuing (epoch-granularity, matching {@link EvoLlmTrainer}).
+     */
+    public void setResumeCheckpoint(TrainingCheckpoint checkpoint) {
+        this.resumeCheckpoint = checkpoint;
+    }
+
+    public TrainingCheckpoint getResumeCheckpoint() {
+        return resumeCheckpoint;
+    }
+
+    /**
+     * Captures the GPU training state into a {@link TrainingCheckpoint} using the existing
+     * checkpoint infrastructure: model weights, AdamW first/second moments and the optimizer
+     * step counter (when {@link #setCaptureCheckpointEnabled} was enabled before the last
+     * {@link #train} run — otherwise only the model weights are captured, since the moments
+     * are not downloaded to the host by default), learning rate, seed, dataset fingerprint
+     * and tokenizer vocabulary.
+     */
+    public TrainingCheckpoint captureCheckpoint(String runId, String modelName, int completedEpochs,
+                                                float lastTrainLoss, float lastValLoss,
+                                                String datasetFingerprint, Map<String, Integer> vocab) {
+        List<Tensor> params = model.parameters();
+        Map<String, float[]> mMap = new HashMap<>();
+        Map<String, float[]> vMap = new HashMap<>();
+        int off = 0;
+        for (int i = 0; i < params.size(); i++) {
+            int len = params.get(i).getData().length;
+            if (lastMomentsM != null && off + len <= lastMomentsM.length) {
+                mMap.put("p_" + i, Arrays.copyOfRange(lastMomentsM, off, off + len));
+                vMap.put("p_" + i, Arrays.copyOfRange(lastMomentsV, off, off + len));
+            }
+            off += len;
+        }
+        TrainingCheckpoint chk = TrainingCheckpoint.capture(runId, modelName, model, completedEpochs,
+                stepCountSnapshot, lastTrainLoss, lastValLoss, currentLr, baseSeed,
+                datasetFingerprint, mMap, vMap, vocab, lastProcessedTokens);
+        // Persist the shared controller's accumulated decision state for deterministic
+        // continuation (mirrors the CPU trainer's captureCheckpoint).
+        chk.setControllerState(trainingController);
+        return chk;
+    }
+
+    private long lastProcessedTokens = 0;
+    private int stepCountSnapshot = 0;
+    private float[] lastMomentsM;
+    private float[] lastMomentsV;
+    private long processedTokensTotal = 0;
+
+    public void setProgressListener(EvoLlmTrainer.ProgressListener listener) {
+        this.progressListeners.clear();
+        if (listener != null) {
+            this.progressListeners.add(listener);
+        }
+    }
+
+    public void addProgressListener(EvoLlmTrainer.ProgressListener listener) {
+        if (listener != null && !this.progressListeners.contains(listener)) {
+            this.progressListeners.add(listener);
+        }
+    }
+
+    public void removeProgressListener(EvoLlmTrainer.ProgressListener listener) {
+        if (listener != null) {
+            this.progressListeners.remove(listener);
+        }
+    }
+
+    public int getProgressListenerCount() {
+        return this.progressListeners.size();
+    }
+
+    public void requestStop() {
+        this.stopRequested = true;
+    }
+
+    // ------------------------------------------------------------------
+    // Introspection
+    // ------------------------------------------------------------------
+    public EvoLlmModel getModel() {
+        return model;
+    }
+
+    public List<Double> getLossHistory() {
+        return lossHistory;
+    }
+
+    public long getParameterCount() {
+        return parameterCount;
+    }
+
+    public TrainingDevice getActualDevice() {
+        return TrainingDevice.CUDA;
+    }
+
+    public String getBackendName() {
+        return TrainingDevice.CUDA.backendName();
+    }
+
+    public String getLastFailureReason() {
+        return lastFailureReason;
+    }
+
+    public long getForwardNanos() {
+        return forwardNanos;
+    }
+
+    public long getBackwardNanos() {
+        return backwardNanos;
+    }
+
+    public long getOptimizerNanos() {
+        return optimizerNanos;
+    }
+
+    public long getOptimizerStepsExecuted() {
+        return optimizerStepsExecuted;
+    }
+
+    public long getTransferNanos() {
+        return transferNanos;
+    }
+
+    /** Number of gradient-accumulation windows skipped because they contained no valid loss positions. */
+    public int getSkippedWindows() {
+        return skippedWindows;
+    }
+
+    /** Human-readable reasons for skipped windows (e.g. all positions masked). */
+    public List<String> getSkippedWindowReasons() {
+        return new ArrayList<>(skippedWindowReasons);
+    }
+
+    // ------------------------------------------------------------------
+    // Weight transfer (EvoLlmModel <-> GPU flat layout)
+    // ------------------------------------------------------------------
+    public float[] flattenWeights() {
+        List<Tensor> params = model.parameters();
+        int n = 0;
+        for (Tensor p : params) {
+            n += p.getData().length;
+        }
+        float[] flat = new float[n];
+        int off = 0;
+        for (Tensor p : params) {
+            float[] d = p.getData();
+            System.arraycopy(d, 0, flat, off, d.length);
+            off += d.length;
+        }
+        return flat;
+    }
+
+    public void restoreWeights(float[] flat) {
+        List<Tensor> params = model.parameters();
+        int off = 0;
+        for (Tensor p : params) {
+            float[] d = p.getData();
+            System.arraycopy(flat, off, d, 0, d.length);
+            off += d.length;
+        }
+    }
+
+    /**
+     * Fills the reusable loss-mask scratch buffer ({@link #reusableLossMask}) with the
+     * float form of {@code lossMask[0..t-1]} and returns it. Callers pass {@code t} to the
+     * synchronous GPU call, which copies only the used prefix, so reuse across samples is
+     * safe and never leaks stale data into a later batch.
+     */
+    private float[] lossMaskScratch(int t, boolean[] lossMask) {
+        if (reusableLossMask.length < t) {
+            reusableLossMask = new float[t];
+        }
+        for (int i = 0; i < t; i++) {
+            reusableLossMask[i] = lossMask[i] ? 1.0f : 0.0f;
+        }
+        return reusableLossMask;
+    }
+
+    // ------------------------------------------------------------------
+    // Training (mirrors EvoLlmTrainer.train)
+    // ------------------------------------------------------------------
+
+    /**
+     * Streaming training: consumes an {@link Iterable} of {@link TrainingSample} without
+     * materializing the complete dataset. Each epoch opens a fresh iterator, forms effective
+     * batches incrementally, and releases temporary buffers per chunk. Epoch completion is
+     * defined by iterator exhaustion; the final partial batch is processed, never dropped.
+     * CPU and CUDA consume the same logical stream; only physical batch size may differ.
+     */
+    /**
+     * Binary-compatible overload (validation supplied as a {@link List}). Delegates to the
+     * {@link Iterable} overload.
+     */
+    public void train(Iterable<TrainingSample> source, List<TrainingSample> valSamples, int epochs) {
+        train(source, (Iterable<TrainingSample>) valSamples, epochs);
+    }
+
+    public void train(Iterable<TrainingSample> source, Iterable<TrainingSample> valSource, int epochs) {
+        resetRunState();
+        if (source == null) {
+            return;
+        }
+
+        int effectiveBatch = microBatchSize * accumulationSteps;
+        int warmupSteps = Math.max(1, 1); // streaming: step count is measured, not precomputed
+
+        try (GpuTrainingEngine.Session session = new GpuTrainingEngine(gpuCfg).openSession(gpuCfg)) {
+            long tTransfer = System.nanoTime();
+            float[] flat = flattenWeights();
+
+            int startEpoch = 0;
+            if (resumeCheckpoint != null) {
+                resumeCheckpoint.validateCompatibility(model);
+                Map<String, float[]> restoredM = new HashMap<>();
+                Map<String, float[]> restoredV = new HashMap<>();
+                resumeCheckpoint.restoreInto(model, restoredM, restoredV);
+                flat = flattenWeights();
+                float[] flatM = new float[flat.length];
+                float[] flatV = new float[flat.length];
+                int off = 0;
+                List<Tensor> params = model.parameters();
+                for (int i = 0; i < params.size(); i++) {
+                    int len = params.get(i).getData().length;
+                    float[] m = restoredM.get("p_" + i);
+                    float[] v = restoredV.get("p_" + i);
+                    if (m != null) System.arraycopy(m, 0, flatM, off, len);
+                    if (v != null) System.arraycopy(v, 0, flatV, off, len);
+                    off += len;
+                }
+                session.loadWeights(flat);
+                session.loadMoments(flatM, flatV);
+                session.setStepCount((int) resumeCheckpoint.getTotalOptimizerSteps());
+                startEpoch = resumeCheckpoint.getCompletedEpochs();
+                lossHistory.add((double) resumeCheckpoint.getLastTrainLoss());
+                lastProcessedTokens = resumeCheckpoint.getProcessedTokens();
+            } else {
+                session.loadWeights(flat);
+            }
+            transferNanos += (System.nanoTime() - tTransfer);
+
+            GpuTrainingEngine.Session.Timings timings = new GpuTrainingEngine.Session.Timings();
+            int optStep = resumeCheckpoint != null ? (int) resumeCheckpoint.getTotalOptimizerSteps() : 0;
+            TrainingController controller = new TrainingController(
+                    earlyStoppingMinDelta, divergenceFactor, overfitRatio,
+                    earlyStoppingPatience, overfitPatience, 0.0625f,
+                    adaptiveLrEnabled, earlyStoppingEnabled);
+            this.trainingController = controller;
+            if (resumeCheckpoint != null) {
+                resumeCheckpoint.restoreControllerState(controller);
+            }
+            this.lrMultiplier = controller.getLrMultiplier();
+
+            for (int epoch = startEpoch; epoch < epochs && !stopRequested; epoch++) {
+                Iterator<TrainingSample> it = source.iterator();
+                double[] epochAcc = new double[]{0.0, 0.0}; // [0]=valid tokens, [1]=total loss
+                List<TrainingSample> chunk = new ArrayList<>(effectiveBatch);
+                long epochStart = System.nanoTime();
+
+                while (it.hasNext() && !stopRequested) {
+                    TrainingSample s = it.next();
+                    if (s == null || s.inputIds == null || s.inputIds.length == 0) {
+                        continue;
+                    }
+                    chunk.add(s);
+                    if (chunk.size() == effectiveBatch) {
+                        optStep = processGpuChunk(chunk, session, timings, optStep, warmupSteps,
+                                controller, epoch, epochs, epochAcc);
+                        chunk.clear();
+                    }
+                }
+                // Final partial batch (must never be dropped).
+                if (!chunk.isEmpty()) {
+                    optStep = processGpuChunk(chunk, session, timings, optStep, warmupSteps,
+                            controller, epoch, epochs, epochAcc);
+                    chunk.clear();
+                }
+
+                double avgTrainLoss = epochAcc[0] > 0 ? epochAcc[1] / epochAcc[0] : 0.0;
+                lossHistory.add(avgTrainLoss);
+                model.getTrainingState().setEpoch(epoch + 1);
+                model.getTrainingState().setStep(optStep);
+                model.getTrainingState().setLastLoss((float) avgTrainLoss);
+                epochsTrained = epoch + 1;
+
+                double valLoss = Double.NaN;
+                if (valSource != null) {
+                    valLoss = evaluateValidationOnDevice(session, valSource);
+                }
+
+                TrainingController.Action action = controller.observe(epoch + 1, avgTrainLoss, valLoss);
+                if (Double.isFinite(valLoss)) {
+                    lastTrainValGap = valLoss - avgTrainLoss;
+                }
+                switch (action) {
+                    case IMPROVED:
+                        if (bestWeights == null) bestWeights = new float[flat.length];
+                        session.downloadWeights(bestWeights);
+                        break;
+                    case RECOVER_DIVERGED:
+                        if (bestWeights != null) session.loadWeights(bestWeights);
+                        break;
+                    case STOP_OVERFIT:
+                        overfitDetected = true;
+                        earlyStopReason = "overfitting: validation loss rose above its best while training loss still falls";
+                        break;
+                    case STOP_STAGNATED:
+                        earlyStopReason = "no validation/train loss improvement (LR at floor)";
+                        break;
+                    default:
+                        break;
+                }
+                lrMultiplier = controller.getLrMultiplier();
+                reducedLrCount = controller.getReducedLrCount();
+                recoveryCount = controller.getRecoveryCount();
+                bestEpoch = controller.getBestEpoch();
+                bestEpochLoss = controller.getBestLoss();
+                bestValLoss = controller.getBestValLoss();
+                bestTrainLoss = controller.getBestTrainLoss();
+
+                for (EvoLlmTrainer.ProgressListener listener : progressListeners) {
+                    listener.onEpochCompleted(epoch + 1, epochs, avgTrainLoss, valLoss,
+                            (System.nanoTime() - epochStart) / 1_000_000L);
+                }
+                if (action == TrainingController.Action.STOP_OVERFIT
+                        || action == TrainingController.Action.STOP_STAGNATED) {
+                    break;
+                }
+            }
+
+            if (bestWeights != null) {
+                session.loadWeights(bestWeights);
+            }
+        } catch (RuntimeException e) {
+            lastFailureReason = e.getMessage();
+            lastFailureWasOom = e.getMessage() != null && e.getMessage().toLowerCase().contains("memory");
+            // The CUDA path must surface failure to the caller for CPU fallback; do not
+            // silently swallow. The session is closed by try-with-resources.
+            throw e;
+        }
+    }
+
+    /** Processes one effective-batch chunk (streaming): forward/backward + optimizer step. */
+    private int processGpuChunk(List<TrainingSample> chunk, GpuTrainingEngine.Session session,
+                                GpuTrainingEngine.Session.Timings timings, int optStep, int warmupSteps,
+                                TrainingController controller, int epoch, int epochs, double[] epochAcc) {
+        long windowTokens = 0;
+        for (TrainingSample s : chunk) {
+            for (boolean m : s.lossMask) {
+                if (m) windowTokens++;
+            }
+        }
+        if (windowTokens == 0) {
+            skippedWindows++;
+            return optStep;
+        }
+        optStep++;
+        float lr = computeScheduledLr(optStep, Math.max(1, optStep), warmupSteps) * lrMultiplier;
+        session.setLearningRate(lr);
+        currentLr = lr;
+
+        double windowLoss = 0.0;
+        for (TrainingSample s : chunk) {
+            int t = s.inputIds.length;
+            float[] mask = lossMaskScratch(t, s.lossMask);
+            timings.forwardNanos = 0;
+            timings.backwardNanos = 0;
+            float raw = session.accumulate(s.inputIds, s.labels, mask, t, (float) windowTokens, timings);
+            forwardNanos += timings.forwardNanos;
+            backwardNanos += timings.backwardNanos;
+            windowLoss += raw;
+        }
+        long o0 = System.nanoTime();
+        session.optimizerStep();
+        optimizerNanos += (System.nanoTime() - o0);
+        optimizerStepsExecuted++;
+
+        processedTokensTotal += windowTokens;
+        lastProcessedTokens = processedTokensTotal;
+        epochAcc[0] += windowTokens;
+        epochAcc[1] += windowLoss;
+
+        // Per-step progress notification. The streaming path previously fired only
+        // onEpochCompleted, which left the runtime heap-pressure gate (and per-step
+        // telemetry / mid-epoch checkpointing) blind to mid-epoch heap growth — the
+        // December-8 OOM root cause. totalSteps is 0 here (streaming measures, does not
+        // precompute); listeners tolerate it and the pressure gate only needs currentStep.
+        double avgWindowLoss = windowTokens > 0 ? windowLoss / windowTokens : 0.0;
+        for (EvoLlmTrainer.ProgressListener listener : progressListeners) {
+            listener.onProgressMetrics(epoch, epochs, optStep, 0,
+                    processedTokensTotal, 0L, 0.0, 0.0, 0.0, avgWindowLoss, lr);
+        }
+        return optStep;
+    }
+
+    private void resetRunState() {
+        lossHistory.clear();
+        lastFailureReason = null;
+        lastFailureWasOom = false;
+        forwardNanos = backwardNanos = optimizerNanos = transferNanos = 0;
+        optimizerStepsExecuted = 0;
+        skippedWindows = 0;
+        skippedWindowReasons.clear();
+        processedTokensTotal = 0;
+        bestEpoch = -1;
+        bestEpochLoss = Double.POSITIVE_INFINITY;
+        bestWeights = null;
+        earlyStopReason = null;
+        epochsTrained = 0;
+        lrMultiplier = 1.0f;
+        reducedLrCount = 0;
+        recoveryCount = 0;
+        bestValLoss = Double.POSITIVE_INFINITY;
+        bestTrainLoss = Double.POSITIVE_INFINITY;
+        lastTrainValGap = Double.NaN;
+        overfitDetected = false;
+    }
+
+    public void train(List<TrainingSample> samples, int epochs) {
+        resetRunState();
+
+        if (samples == null || samples.isEmpty()) {
+            return;
+        }
+
+        List<TrainingSample> dataset = new ArrayList<>(samples);
+        Collections.shuffle(dataset, new Random(baseSeed));
+
+        int valCount = (int) (dataset.size() * validationSplitRatio);
+        List<TrainingSample> trainSamples = new ArrayList<>(
+                dataset.subList(0, Math.max(1, dataset.size() - valCount)));
+        List<TrainingSample> valSamples = valCount > 0
+                ? new ArrayList<>(dataset.subList(dataset.size() - valCount, dataset.size()))
+                : Collections.emptyList();
+
+        List<TrainingSample> canonicalOrder = new ArrayList<>(trainSamples);
+        int effectiveBatch = microBatchSize * accumulationSteps;
+        int stepsPerEpoch = Math.max(1, (trainSamples.size() + effectiveBatch - 1) / effectiveBatch);
+        int totalSteps = epochs * stepsPerEpoch;
+        int warmupSteps = Math.max(1, (int) (totalSteps * 0.03f));
+
+        try (GpuTrainingEngine.Session session = new GpuTrainingEngine(gpuCfg).openSession(gpuCfg)) {
+            long tTransfer = System.nanoTime();
+            float[] flat = flattenWeights();
+
+            // Resume: restore weights + AdamW moments + step counter from the checkpoint
+            // before continuing, so a resumed run does not silently restart from init.
+            int startEpoch = 0;
+            if (resumeCheckpoint != null) {
+                resumeCheckpoint.validateCompatibility(model);
+                Map<String, float[]> restoredM = new HashMap<>();
+                Map<String, float[]> restoredV = new HashMap<>();
+                resumeCheckpoint.restoreInto(model, restoredM, restoredV);
+                flat = flattenWeights(); // model now holds restored weights
+                float[] flatM = new float[flat.length];
+                float[] flatV = new float[flat.length];
+                int off = 0;
+                List<Tensor> params = model.parameters();
+                for (int i = 0; i < params.size(); i++) {
+                    int len = params.get(i).getData().length;
+                    float[] m = restoredM.get("p_" + i);
+                    float[] v = restoredV.get("p_" + i);
+                    if (m != null) System.arraycopy(m, 0, flatM, off, len);
+                    if (v != null) System.arraycopy(v, 0, flatV, off, len);
+                    off += len;
+                }
+                session.loadWeights(flat);
+                session.loadMoments(flatM, flatV);
+                session.setStepCount((int) resumeCheckpoint.getTotalOptimizerSteps());
+                startEpoch = resumeCheckpoint.getCompletedEpochs();
+                lossHistory.add((double) resumeCheckpoint.getLastTrainLoss());
+                lastProcessedTokens = resumeCheckpoint.getProcessedTokens();
+            } else {
+                session.loadWeights(flat);
+            }
+            transferNanos += (System.nanoTime() - tTransfer);
+
+            GpuTrainingEngine.Session.Timings timings = new GpuTrainingEngine.Session.Timings();
+
+            int optStep = resumeCheckpoint != null ? (int) resumeCheckpoint.getTotalOptimizerSteps() : 0;
+            // Shared training controller (same decision logic as the CPU EvoLlmTrainer).
+            TrainingController controller = new TrainingController(
+                    earlyStoppingMinDelta, divergenceFactor, overfitRatio,
+                    earlyStoppingPatience, overfitPatience, 0.0625f,
+                    adaptiveLrEnabled, earlyStoppingEnabled);
+            this.trainingController = controller;
+            // Restore the controller's accumulated decision state from the resume
+            // checkpoint so refinement continues the candidate's control trajectory.
+            if (resumeCheckpoint != null) {
+                resumeCheckpoint.restoreControllerState(controller);
+            }
+            // Synchronize the adapter's LR multiplier (used on the first refinement epoch
+            // before the controller's first observe()) with the restored controller state.
+            this.lrMultiplier = controller.getLrMultiplier();
+            for (int epoch = startEpoch; epoch < epochs && !stopRequested; epoch++) {
+                List<TrainingSample> epochSamples = new ArrayList<>(canonicalOrder);
+                Collections.shuffle(epochSamples, new Random(baseSeed + epoch + 1));
+
+                double epochTotalLoss = 0.0;
+                long epochValidTokens = 0;
+                long epochStart = System.nanoTime();
+
+                for (int i = 0; i < epochSamples.size() && !stopRequested; i += effectiveBatch) {
+                    int end = Math.min(i + effectiveBatch, epochSamples.size());
+
+                    long windowTokens = 0;
+                    for (int j = i; j < end; j++) {
+                        for (boolean m : epochSamples.get(j).lossMask) {
+                            if (m) {
+                                windowTokens++;
+                            }
+                        }
+                    }
+                    if (windowTokens == 0) {
+                        skippedWindows++;
+                        String reason = String.format(
+                                "epoch=%d samples[%d..%d] have no valid loss positions (all positions masked)",
+                                epoch + 1, i, end);
+                        skippedWindowReasons.add(reason);
+                        for (EvoLlmTrainer.ProgressListener listener : progressListeners) {
+                            listener.onSkippedBatch(skippedWindows, reason);
+                        }
+                        continue;
+                    }
+
+                    optStep++;
+                    float lr = computeScheduledLr(optStep, totalSteps, warmupSteps) * lrMultiplier;
+                    session.setLearningRate(lr);
+                    currentLr = lr;
+
+                    double windowLoss = 0.0;
+                    for (int j = i; j < end; j++) {
+                        TrainingSample s = epochSamples.get(j);
+                        int t = s.inputIds.length;
+                        float[] mask = lossMaskScratch(t, s.lossMask);
+                        timings.forwardNanos = 0;
+                        timings.backwardNanos = 0;
+                        float raw = session.accumulate(s.inputIds, s.labels, mask, t, (float) windowTokens, timings);
+                        forwardNanos += timings.forwardNanos;
+                        backwardNanos += timings.backwardNanos;
+                        windowLoss += raw;
+                    }
+
+                    long o0 = System.nanoTime();
+                    session.optimizerStep();
+                    optimizerNanos += (System.nanoTime() - o0);
+                    optimizerStepsExecuted++;
+
+                    epochTotalLoss += windowLoss;
+                    epochValidTokens += windowTokens;
+                    processedTokensTotal += windowTokens;
+
+                    double avgWindowLoss = windowValidLoss(windowLoss, windowTokens);
+                    for (EvoLlmTrainer.ProgressListener listener : progressListeners) {
+                        listener.onProgressMetrics(epoch, epochs, optStep, totalSteps,
+                                epochValidTokens, (long) trainSamples.size() * 1, 0.0, 0.0, 0.0, avgWindowLoss, lr);
+                    }
+                }
+
+                double avgTrainLoss = epochValidTokens > 0 ? epochTotalLoss / epochValidTokens : 0.0;
+                lossHistory.add(avgTrainLoss);
+                model.getTrainingState().setEpoch(epoch + 1);
+                model.getTrainingState().setStep(optStep);
+                model.getTrainingState().setLastLoss((float) avgTrainLoss);
+                epochsTrained = epoch + 1;
+
+                // Validation runs on the device (forward-only) using the current device
+                // weights, so the validation loss reflects the trained state without
+                // allocating the large CPU-side attention activations (which exhausted the
+                // JVM heap at seqLen 1024).
+                double valLoss = Double.NaN;
+                if (!valSamples.isEmpty()) {
+                    valLoss = evaluateValidationOnDevice(session, valSamples);
+                }
+
+                // Shared training-controller decision (identical to the CPU trainer).
+                TrainingController.Action action = controller.observe(epoch + 1, avgTrainLoss, valLoss);
+                if (Double.isFinite(valLoss)) {
+                    lastTrainValGap = valLoss - avgTrainLoss;
+                }
+
+                String notifyReason = null;
+                switch (action) {
+                    case IMPROVED:
+                        // Record the new best and capture its checkpoint.
+                        if (bestWeights == null) {
+                            bestWeights = new float[flat.length];
+                        }
+                        session.downloadWeights(bestWeights);
+                        break;
+                    case RECOVER_DIVERGED:
+                        // Restore the best checkpoint (LR halving handled by the controller).
+                        if (bestWeights != null) {
+                            session.loadWeights(bestWeights);
+                        }
+                        notifyReason = "divergence recovery (restored best checkpoint, LR x"
+                                + String.format("%.4f", controller.getLrMultiplier()) + ")";
+                        break;
+                    case REDUCE_LR:
+                        notifyReason = "loss stagnated, reducing LR x"
+                                + String.format("%.4f", controller.getLrMultiplier());
+                        break;
+                    case STOP_OVERFIT:
+                        overfitDetected = true;
+                        earlyStopReason = "overfitting: validation loss rose above its best while training loss still falls";
+                        break;
+                    case STOP_STAGNATED:
+                        earlyStopReason = "no validation/train loss improvement (LR at floor)";
+                        break;
+                    default:
+                        break;
+                }
+
+                // Reflect the controller's state into the adapter's reporting fields.
+                lrMultiplier = controller.getLrMultiplier();
+                reducedLrCount = controller.getReducedLrCount();
+                recoveryCount = controller.getRecoveryCount();
+                bestEpoch = controller.getBestEpoch();
+                bestEpochLoss = controller.getBestLoss();
+                bestValLoss = controller.getBestValLoss();
+                bestTrainLoss = controller.getBestTrainLoss();
+
+                for (EvoLlmTrainer.ProgressListener listener : progressListeners) {
+                    listener.onEpochCompleted(epoch + 1, epochs, avgTrainLoss, valLoss,
+                            (System.nanoTime() - epochStart) / 1_000_000L);
+                }
+
+                if (notifyReason != null) {
+                    for (EvoLlmTrainer.ProgressListener listener : progressListeners) {
+                        listener.onEarlyStopping(epoch + 1, bestEpoch, bestEpochLoss, notifyReason);
+                    }
+                }
+                if (action == TrainingController.Action.STOP_OVERFIT
+                        || action == TrainingController.Action.STOP_STAGNATED) {
+                    for (EvoLlmTrainer.ProgressListener listener : progressListeners) {
+                        listener.onEarlyStopping(epoch + 1, bestEpoch, bestEpochLoss, earlyStopReason);
+                    }
+                    break;
+                }
+            }
+
+            long tDownload = System.nanoTime();
+            if (bestWeights != null) {
+                // Restore the best checkpoint captured during training (early stopping /
+                // best-checkpoint selection), rather than the last epoch's weights which may
+                // have regressed.
+                System.arraycopy(bestWeights, 0, flat, 0, flat.length);
+            } else {
+                session.downloadWeights(flat);
+            }
+            restoreWeights(flat);
+            // Persist the optimizer moments and step counter only when checkpoint capture
+            // is actually requested. Downloading the 2x full-size moment vectors otherwise
+            // wastes ~2*sizeof(weights) of JVM heap during GPU training (the current Darwin
+            // path never captures GPU checkpoints), contributing to OutOfMemoryError.
+            if (captureCheckpointEnabled) {
+                if (lastMomentsM == null || lastMomentsM.length != flat.length) {
+                    lastMomentsM = new float[flat.length];
+                    lastMomentsV = new float[flat.length];
+                }
+                session.downloadMoments(lastMomentsM, lastMomentsV);
+                stepCountSnapshot = session.getStepCount();
+            }
+            lastProcessedTokens = processedTokensTotal;
+            transferNanos += (System.nanoTime() - tDownload);
+        } catch (Throwable t) {
+            lastFailureReason = t.toString();
+            lastFailureWasOom = isOomError(t);
+            throw new RuntimeException("EVO-CUDA training failed: " + t.getMessage(), t);
+        }
+    }
+
+    private boolean captureCheckpointEnabled = false;
+
+    /**
+     * Enables persistence of the AdamW moment vectors at the end of {@link #train} so that
+     * {@link #captureCheckpoint} can serialize the full optimizer state. Default is
+     * {@code false} (the moments are not downloaded), which avoids a large JVM-heap
+     * allocation for training runs that never capture GPU checkpoints.
+     */
+    public void setCaptureCheckpointEnabled(boolean enabled) {
+        this.captureCheckpointEnabled = enabled;
+    }
+
+    private boolean lastFailureWasOom = false;
+
+    /**
+     * True when the most recent GPU training failure was a CUDA out-of-memory (or
+     * allocation) failure. Callers use this to distinguish a recoverable memory failure
+     * (which can be retried with a smaller workload or continued on CPU) from a
+     * non-recoverable execution error.
+     */
+    public boolean isOomFailure() {
+        return lastFailureWasOom;
+    }
+
+    /** Detects a CUDA OOM / allocation failure from an exception (including chained causes). */
+    public static boolean isOomError(Throwable t) {
+        for (Throwable c = t; c != null; c = c.getCause()) {
+            if (c instanceof OutOfMemoryError) {
+                return true;
+            }
+            String m = String.valueOf(c.getMessage());
+            if (m != null && (m.contains("out of memory") || m.contains("OutOfMemory")
+                    || m.contains("cuMemAlloc") || m.contains("allocation")
+                    || m.contains("CUDA_ERROR_OUT_OF_MEMORY") || m.contains("heap space"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static double windowValidLoss(double windowLoss, long windowTokens) {
+        return windowTokens > 0 ? windowLoss / windowTokens : 0.0;
+    }
+
+    private float computeScheduledLr(int step, int totalSteps, int warmupSteps) {
+        if (step <= warmupSteps) {
+            return initialLr * ((float) step / Math.max(1, warmupSteps));
+        }
+        float progress = (float) (step - warmupSteps) / Math.max(1, totalSteps - warmupSteps);
+        progress = Math.max(0.0f, Math.min(1.0f, progress));
+        float cosineDecay = 0.5f * (1.0f + (float) Math.cos(Math.PI * progress));
+        return minLr + (initialLr - minLr) * cosineDecay;
+    }
+
+    /**
+     * Validation NLL/token computed on the CPU model after training (the weights are
+     * restored into {@link #model}), so this reuses the canonical forward pass rather
+     * than duplicating a forward-only GPU kernel.
+     */
+    public double evaluateValidation(List<TrainingSample> valSamples) {
+        if (valSamples == null || valSamples.isEmpty()) {
+            return 0.0;
+        }
+        double totalLoss = 0.0;
+        long totalValid = 0;
+        for (TrainingSample s : valSamples) {
+            Tensor logits = model.forward(s.inputIds, s.getAttentionMaskAsFloat());
+            float[] logitsData = logits.getData();
+            int vocabSize = (int) logits.getShape()[1];
+            for (int t = 0; t < s.inputIds.length; t++) {
+                if (!s.lossMask[t]) {
+                    continue;
+                }
+                totalValid++;
+                int off = t * vocabSize;
+                int target = s.labels[t];
+                float maxLogit = Float.NEGATIVE_INFINITY;
+                for (int v = 0; v < vocabSize; v++) {
+                    maxLogit = Math.max(maxLogit, logitsData[off + v]);
+                }
+                float sumExp = 0.0f;
+                for (int v = 0; v < vocabSize; v++) {
+                    sumExp += (float) Math.exp(logitsData[off + v] - maxLogit);
+                }
+                totalLoss += (maxLogit + (float) Math.log(sumExp) - logitsData[off + target]);
+            }
+        }
+        return totalValid > 0 ? (totalLoss / totalValid) : 0.0;
+    }
+
+    /**
+     * Device-side validation: computes the mean per-token NLL over the validation samples
+     * using the session's forward-only loss kernel, so the model's current device weights
+     * are evaluated without touching the CPU model. This is numerically equivalent to
+     * {@link #evaluateValidation} but avoids the large CPU-side attention activations.
+     */
+    private double evaluateValidationOnDevice(GpuTrainingEngine.Session session, Iterable<TrainingSample> valSource) {
+        if (valSource == null) {
+            return Double.NaN;
+        }
+        double totalLoss = 0.0;
+        long totalValid = 0;
+        for (TrainingSample s : valSource) {
+            if (s == null || s.inputIds == null || s.inputIds.length == 0) {
+                continue;
+            }
+            int t = s.inputIds.length;
+            float[] mask = lossMaskScratch(t, s.lossMask);
+            long valid = 0;
+            for (int i = 0; i < t; i++) {
+                if (mask[i] > 0.0f) valid++;
+            }
+            if (valid == 0) {
+                continue;
+            }
+            totalLoss += session.forwardLoss(s.inputIds, s.labels, mask, t);
+            totalValid += valid;
+        }
+        return totalValid > 0 ? (totalLoss / totalValid) : Double.NaN;
+    }
+}

@@ -1,0 +1,490 @@
+/* Side Panels & Evolution Tree - Workstation Theme */
+.side-panel {
+    position: relative;
+    background: var(--evo-surface);
+    border-left: 1px solid var(--evo-border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: width 0.2s ease;
+}
+
+#side-panel {
+    width: 320px;
+}
+
+#cognitive-panel {
+    width: 0;
+    border-left: 1px solid var(--evo-border);
+    background: var(--evo-bg);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+#cognitive-state-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+}
+
+#tree-panel {
+    width: 0;
+    border-left: 1px solid var(--evo-border);
+    background: var(--evo-surface-alt);
+    transition: width 0.2s ease;
+    overflow: auto;
+}
+
+/* HTML Tree Visualization */
+#tree-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    min-width: 100%;
+    box-sizing: border-box;
+    flex: 1;
+}
+
+.tree-node {
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+    border: 1px solid var(--evo-border-dark);
+    border-radius: var(--evo-radius);
+    background: var(--evo-surface);
+    text-align: center;
+    overflow: hidden;
+    margin: 4px 0;
+    box-shadow: var(--evo-shadow-sm);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    transition: border-color 0.15s, background-color 0.15s;
+    cursor: default;
+}
+
+.tree-node:hover {
+    border-color: var(--evo-primary);
+}
+
+.node-wrapper {
+    padding: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+}
+
+.tree-node.intent {
+    width: 34px;
+    height: 34px;
+    background: var(--evo-danger-light);
+    border: 1px solid var(--evo-danger);
+    transform: rotate(45deg);
+    border-radius: var(--evo-radius);
+}
+
+.tree-node.intent .node-title {
+    transform: rotate(-45deg);
+    color: var(--evo-danger);
+    font-size: 7px;
+    font-weight: 700;
+    width: 140%;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.tree-node.dimension {
+    width: 58px;
+    height: 20px;
+    background: var(--evo-primary-light);
+    border: 1px solid var(--evo-primary);
+    border-radius: 10px;
+    color: var(--evo-primary);
+    margin: 4px 0;
+}
+
+.tree-node.dimension .node-title {
+    font-size: 7px;
+    font-weight: 700;
+}
+
+.tree-node.iteration {
+    width: 26px;
+    height: 26px;
+    background: var(--evo-surface-alt);
+    border: 1px solid var(--evo-border-dark);
+    border-radius: 50%;
+    color: var(--evo-text);
+}
+
+.tree-node.iteration .node-title {
+    font-size: 9px;
+}
+
+.tree-node.proposal {
+    background: var(--evo-surface);
+    border-color: var(--evo-border);
+}
+
+.tree-node.kept {
+    background: var(--evo-success-light) !important;
+    border-color: var(--evo-success) !important;
+    color: var(--evo-success) !important;
+}
+
+/* Mode-based colors */
+.tree-node.simple_chat {
+    background: #f5f3ff;
+    border-color: #8b5cf6;
+}
+
+.tree-node.hybrid_manual_export, .tree-node.mediated {
+    background: var(--evo-warning-light);
+    border-color: var(--evo-warning);
+}
+
+.tree-node.self_dev_mode {
+    background: var(--evo-info-light);
+    border-color: var(--evo-info);
+}
+
+.tree-node.assisted_coding {
+    background: var(--evo-warning-light);
+    border-color: var(--evo-warning);
+}
+
+.tree-node.darwin_mode {
+    background: var(--evo-surface-alt);
+    border-color: var(--evo-border-dark);
+}
+
+.tree-node.intent_reconstruction {
+    background: var(--evo-danger-light);
+    border-color: var(--evo-danger);
+}
+
+.tree-node .node-title {
+    padding: 0;
+    font-weight: bold;
+    font-size: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.tree-node .node-body {
+    display: none;
+}
+
+.tree-node.winner {
+    background: var(--evo-primary-light) !important;
+    border-color: var(--evo-primary) !important;
+    color: var(--evo-primary) !important;
+    z-index: 2;
+}
+
+.tree-node.failed {
+    background: var(--evo-danger-light) !important;
+    border-color: var(--evo-danger) !important;
+    color: var(--evo-danger) !important;
+}
+
+.tree-node .winner-label {
+    display: none;
+}
+
+.tree-vline {
+    width: 2px;
+    height: 14px;
+    background: var(--evo-border-dark);
+    flex-shrink: 0;
+}
+
+.tree-hline {
+    height: 2px;
+    background: var(--evo-border-dark);
+    margin: 0 8px;
+}
+
+.tree-children {
+    display: flex;
+    justify-content: center;
+    position: relative;
+    padding-top: 14px;
+}
+
+.tree-children::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 14px;
+    background: var(--evo-border-dark);
+}
+
+.tree-child {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 4px;
+    position: relative;
+}
+
+.tree-child::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--evo-border-dark);
+}
+
+.tree-child:first-child::before {
+    left: 50%;
+}
+
+.tree-child:last-child::before {
+    right: 50%;
+}
+
+.tree-child:only-child::before {
+    display: none;
+}
+
+.resize-handle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    cursor: col-resize;
+    z-index: 100;
+    transition: background-color 0.15s;
+}
+.resize-handle:hover {
+    background-color: var(--evo-primary);
+}
+
+.side-panel-header {
+    padding: 8px 10px;
+    background: var(--evo-surface-alt);
+    border-bottom: 1px solid var(--evo-border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.side-panel-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.side-panel-actions {
+    display: flex;
+    gap: 4px;
+}
+.panel-btn {
+    background: var(--evo-surface);
+    border: 1px solid var(--evo-border);
+    border-radius: var(--evo-radius);
+    padding: 3px 5px;
+    cursor: pointer;
+    color: var(--evo-text-secondary);
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.1s, border-color 0.1s, color 0.1s;
+}
+.panel-btn:hover {
+    background: var(--evo-surface-hover);
+    color: var(--evo-primary);
+    border-color: var(--evo-border-dark);
+}
+
+.search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+.search-input {
+    width: 100%;
+    padding: 4px 8px 4px 22px;
+    font-size: 11px;
+    border: 1px solid var(--evo-border);
+    border-radius: var(--evo-radius);
+    outline: none;
+}
+.search-input:focus {
+    border-color: var(--evo-primary);
+}
+.search-icon {
+    position: absolute;
+    left: 6px;
+    font-size: 11px;
+    color: var(--evo-text-muted);
+}
+
+.file-stack-item {
+    border: 1px solid var(--evo-border);
+    border-radius: var(--evo-radius);
+    margin-bottom: 4px;
+    background: var(--evo-surface);
+    overflow: hidden;
+}
+.file-stack-item:hover {
+    border-color: var(--evo-border-dark);
+}
+.file-stack-item.newly-created {
+    border-color: var(--evo-success);
+    background: var(--evo-success-light);
+}
+.file-stack-item.active-file {
+    border-color: var(--evo-primary);
+}
+.file-info {
+    padding: 6px 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    background: var(--evo-surface);
+    user-select: none;
+}
+.file-info:hover {
+    background: var(--evo-surface-hover);
+}
+.file-status {
+    font-size: 9px;
+    font-weight: 700;
+    width: 14px;
+    height: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+}
+.file-status.modified { background: var(--evo-warning-light); color: var(--evo-warning); }
+.file-status.added { background: var(--evo-success-light); color: var(--evo-success); }
+.file-status.deleted { background: var(--evo-danger-light); color: var(--evo-danger); }
+
+.file-icon { font-size: 12px; }
+.file-details {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+}
+.file-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--evo-text);
+}
+.file-path {
+    font-size: 9px;
+    color: var(--evo-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.expand-icon {
+    font-size: 10px;
+    color: var(--evo-text-muted);
+    transition: transform 0.15s;
+}
+.file-stack-item.expanded .expand-icon {
+    transform: rotate(90deg);
+}
+
+.file-diff-inline {
+    border-top: 1px solid var(--evo-border);
+    background: var(--evo-surface-alt);
+    display: none;
+}
+.file-stack-item.expanded .file-diff-inline {
+    display: block;
+}
+
+.diff-line {
+    display: flex;
+    font-family: var(--evo-font-mono);
+    font-size: 10px;
+    line-height: 1.4;
+    white-space: pre;
+}
+.line-num {
+    width: 28px;
+    text-align: right;
+    padding-right: 6px;
+    color: var(--evo-text-muted);
+    user-select: none;
+    background: var(--evo-surface-alt);
+    border-right: 1px solid var(--evo-border);
+}
+.line-content {
+    padding-left: 6px;
+    flex: 1;
+}
+.diff-line.added { background: var(--evo-success-light); }
+.diff-line.added .line-content { color: var(--evo-success); }
+.diff-line.deleted { background: var(--evo-danger-light); }
+.diff-line.deleted .line-content { color: var(--evo-danger); }
+.diff-line.hunk-header { background: var(--evo-primary-light); color: var(--evo-primary); font-weight: bold; }
+
+#context-menu {
+    display: none;
+    position: fixed;
+    background: var(--evo-surface);
+    border: 1px solid var(--evo-border);
+    box-shadow: var(--evo-shadow-md);
+    z-index: 2000;
+    font-size: 11px;
+    padding: 4px 0;
+    border-radius: var(--evo-radius);
+    min-width: 160px;
+}
+.menu-item {
+    padding: 5px 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--evo-text);
+}
+.menu-item:hover {
+    background: var(--evo-surface-hover);
+    color: var(--evo-primary);
+}
+.menu-separator {
+    height: 1px;
+    background: var(--evo-border);
+    margin: 4px 0;
+}
+.menu-icon { width: 14px; text-align: center; }
+
+/* Cognitive State Tags */
+.trait-tag {
+    font-size: 9px;
+    padding: 2px 5px;
+    background: var(--evo-surface);
+    border: 1px solid var(--evo-border);
+    white-space: nowrap;
+    border-radius: var(--evo-radius);
+    color: var(--evo-text-secondary);
+    display: inline-block;
+}
+
+.trait-tag.active {
+    background: var(--evo-primary);
+    color: var(--evo-text-inverse);
+    border-color: var(--evo-primary-border);
+}

@@ -1,0 +1,16 @@
+/target/
+**/target/
+!**/src/**/target/
+bin/
+*.class
+.DS_Store
+*.log
+build_output.txt
+partial_build_output.txt
+final_build_output.txt
+.m2/
+evolution.db
+audit_trail.jsonl
+evo_ready.txt
+logs_archived_*.zip
+session_*.log.0

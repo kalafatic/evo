@@ -1,0 +1,581 @@
+/* Evolution Architecture Visualization Engine - Workstation Stylesheet */
+@import url("evo-style.css");
+
+:root {
+    --bg-primary: var(--evo-surface);
+    --bg-secondary: var(--evo-surface-alt);
+    --bg-card: var(--evo-surface);
+    --border: var(--evo-border);
+    --border-highlight: var(--evo-primary);
+    --accent: var(--evo-primary);
+    --accent-hover: var(--evo-primary-hover);
+    --text: var(--evo-text);
+    --text-dim: var(--evo-text-secondary);
+    --text-muted: var(--evo-text-muted);
+    --success: var(--evo-success);
+    --warning: var(--evo-warning);
+    --danger: var(--evo-danger);
+    --error: var(--evo-danger);
+}
+
+#layout {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+}
+
+/* Sidebar */
+#sidebar {
+    width: 280px;
+    min-width: 280px;
+    background-color: var(--evo-surface-alt);
+    border-right: 1px solid var(--evo-border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    padding: 14px;
+    box-sizing: border-box;
+    z-index: 100;
+    overflow-y: auto;
+}
+
+#sidebar h1 {
+    font-size: 1.15em;
+    margin: 0 0 14px 0;
+    color: var(--evo-primary);
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sidebar-section {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--evo-border);
+}
+
+.sidebar-section h2 {
+    font-size: 0.72em;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--evo-text-secondary);
+    margin: 0 0 8px 0;
+    letter-spacing: 0.6px;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.btn-group {
+    display: flex;
+    gap: 4px;
+}
+
+.btn-group .btn {
+    flex: 1;
+}
+
+/* Main Canvas */
+#main-container {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+#header {
+    height: 44px;
+    background-color: var(--evo-surface-alt);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--evo-border);
+    z-index: 10;
+    gap: 12px;
+}
+
+.nav-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nav-btn {
+    width: 28px;
+    height: 28px;
+    background: var(--evo-surface);
+    border: 1px solid var(--evo-border);
+    border-radius: var(--evo-radius);
+    color: var(--evo-text);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.nav-btn:hover:not(:disabled) {
+    background: var(--evo-surface-hover);
+    border-color: var(--evo-primary);
+    color: var(--evo-primary);
+}
+
+.nav-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+    border-color: var(--evo-border);
+}
+
+/* Breadcrumbs Styling */
+.breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82em;
+    color: var(--evo-text-secondary);
+    background: var(--evo-surface);
+    padding: 3px 10px;
+    border-radius: var(--evo-radius);
+    border: 1px solid var(--evo-border);
+    white-space: nowrap;
+    overflow-x: auto;
+    max-width: 420px;
+}
+
+.breadcrumb-item {
+    cursor: pointer;
+    color: var(--evo-text);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: color 0.15s;
+}
+
+.breadcrumb-item:hover {
+    color: var(--evo-primary);
+    text-decoration: underline;
+}
+
+.breadcrumb-item.active {
+    color: var(--evo-primary);
+    font-weight: 700;
+    cursor: default;
+}
+
+.breadcrumb-item.active:hover {
+    text-decoration: none;
+}
+
+.breadcrumb-separator {
+    color: var(--evo-text-muted);
+    font-size: 0.75em;
+    user-select: none;
+}
+
+#architecture-container {
+    flex-grow: 1;
+    position: relative;
+    background-color: var(--evo-surface);
+    background-image:
+        radial-gradient(circle, var(--evo-border) 1px, transparent 1px);
+    background-size: 24px 24px;
+    cursor: grab;
+}
+
+#architecture-container:active {
+    cursor: grabbing;
+}
+
+#architecture-svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* Floating Panels */
+#details-panel {
+    width: 340px;
+    background-color: var(--evo-surface);
+    border-left: 1px solid var(--evo-border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    transform: translateX(100%);
+    transition: transform 0.2s ease-out;
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
+}
+
+#details-panel.active {
+    transform: translateX(0);
+}
+
+#details-panel.maximized {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 5000;
+    transform: none;
+}
+
+.panel-header {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--evo-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    background: var(--evo-surface-alt);
+}
+
+.panel-body {
+    padding: 14px;
+    overflow-y: auto;
+    flex: 1;
+    font-size: 0.85em;
+    line-height: 1.5;
+}
+
+.type-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: var(--evo-radius);
+    font-size: 0.7em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: var(--evo-surface-alt);
+    color: var(--evo-text-secondary);
+    border: 1px solid var(--evo-border);
+    margin-top: 4px;
+}
+
+#empty-state {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: var(--evo-text-secondary);
+    display: none;
+    pointer-events: none;
+    background: var(--evo-surface);
+    padding: 24px 32px;
+    border-radius: var(--evo-radius);
+    border: 1px solid var(--evo-border);
+    box-shadow: var(--evo-shadow-md);
+}
+
+#empty-state.active {
+    display: block;
+}
+
+/* Loading Overlay */
+#loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(242, 243, 245, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 3000;
+    color: var(--evo-text);
+    gap: 12px;
+}
+
+.loading-spinner {
+    width: 30px;
+    height: 30px;
+    border: 3px solid var(--evo-border);
+    border-top-color: var(--evo-primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Technical Graph Elements Styling */
+.node {
+    cursor: pointer;
+}
+
+.node:hover .node-card {
+    stroke: var(--evo-primary) !important;
+    stroke-width: 2px !important;
+}
+
+.node-card {
+    fill: var(--evo-surface);
+    stroke: var(--evo-border-dark);
+    stroke-width: 1px;
+    transition: stroke 0.15s ease, stroke-width 0.15s ease;
+}
+
+.link {
+    fill: none;
+    stroke: var(--evo-border-dark);
+    stroke-width: 1.5px;
+    transition: stroke 0.15s, stroke-width 0.15s;
+}
+
+.link:hover {
+    stroke: var(--evo-primary) !important;
+    stroke-width: 2.5px !important;
+}
+
+/* Context Menu */
+#context-menu {
+    position: absolute;
+    background: var(--evo-surface);
+    border: 1px solid var(--evo-border);
+    border-radius: var(--evo-radius);
+    box-shadow: var(--evo-shadow-md);
+    padding: 4px 0;
+    z-index: 1000;
+    display: none;
+    min-width: 170px;
+}
+
+#context-menu.active {
+    display: block;
+}
+
+.menu-item {
+    padding: 6px 12px;
+    font-size: 0.82em;
+    cursor: pointer;
+    color: var(--evo-text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.menu-item:hover {
+    background: var(--evo-surface-hover);
+    color: var(--evo-primary);
+}
+
+.menu-item hr {
+    border: none;
+    border-top: 1px solid var(--evo-border);
+    margin: 4px 0;
+}
+
+/* Popup Panel */
+#popup-panel {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 500px;
+    max-height: 80vh;
+    background: var(--evo-surface);
+    border-radius: var(--evo-radius);
+    box-shadow: var(--evo-shadow-md);
+    z-index: 2000;
+    display: none;
+    flex-direction: column;
+    border: 1px solid var(--evo-border);
+    overflow: hidden;
+}
+
+#popup-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--evo-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--evo-surface-alt);
+}
+
+#popup-content {
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1;
+    font-size: 0.88em;
+}
+
+/* Zoom & Control Tools */
+#zoom-controls {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 100;
+}
+
+.zoom-btn {
+    width: 32px;
+    height: 32px;
+    background: var(--evo-surface);
+    border: 1px solid var(--evo-border);
+    border-radius: var(--evo-radius);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--evo-text);
+    box-shadow: var(--evo-shadow-sm);
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.zoom-btn:hover {
+    background: var(--evo-surface-hover);
+    border-color: var(--evo-primary);
+    color: var(--evo-primary);
+}
+
+/* Search & Filter Styling */
+#header-search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    max-width: 420px;
+    margin: 0 16px;
+}
+
+#graph-search {
+    width: 100%;
+    background: var(--evo-surface);
+    border: 1px solid var(--evo-border);
+    color: var(--evo-text);
+    padding: 5px 10px;
+    border-radius: var(--evo-radius);
+    font-size: 0.85em;
+}
+
+#search-dropdown {
+    position: absolute;
+    top: 36px;
+    left: 0;
+    right: 0;
+    background: var(--evo-surface);
+    border: 1px solid var(--evo-border);
+    border-radius: var(--evo-radius);
+    box-shadow: var(--evo-shadow-md);
+    max-height: 260px;
+    overflow-y: auto;
+    z-index: 2000;
+    display: none;
+}
+
+#search-dropdown.active {
+    display: block;
+}
+
+.search-item {
+    padding: 6px 10px;
+    font-size: 0.82em;
+    cursor: pointer;
+    border-bottom: 1px solid var(--evo-border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.search-item:hover {
+    background: var(--evo-surface-hover);
+    color: var(--evo-primary);
+}
+
+.search-item-title {
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.search-item-sub {
+    font-size: 0.75em;
+    color: var(--evo-text-secondary);
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 0.78em;
+    color: var(--evo-text-secondary);
+}
+
+.filter-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.filter-checkbox input[type="checkbox"] {
+    accent-color: var(--evo-primary);
+    cursor: pointer;
+}
+
+/* Dimmed & Focused States */
+.node.dimmed, .link.dimmed {
+    opacity: 0.15 !important;
+}
+
+.node.focused .node-card {
+    stroke: var(--evo-primary) !important;
+    stroke-width: 2.5px !important;
+}
+
+.link.incoming-link {
+    stroke: var(--evo-primary) !important;
+    stroke-width: 2.5px !important;
+}
+
+.link.outgoing-link {
+    stroke: var(--evo-success) !important;
+    stroke-width: 2.5px !important;
+}
+
+/* Aggregated Edge Label Badge */
+.edge-badge {
+    font-size: 9px;
+    font-weight: 700;
+    fill: var(--evo-text);
+    background: var(--evo-surface-alt);
+    border: 1px solid var(--evo-border);
+    padding: 2px 4px;
+    border-radius: var(--evo-radius);
+    pointer-events: none;
+}
+
+/* Expand / Collapse Button Badge on Nodes */
+.expand-badge {
+    cursor: pointer;
+}
+
+.expand-badge:hover {
+    fill: var(--evo-primary);
+}

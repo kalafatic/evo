@@ -1,0 +1,7 @@
+{
+  "iteration" : 0,
+  "phase" : "ERROR",
+  "status" : "FAILED",
+  "message" : "No JAR found after build",
+  "progress" : 0.0
+}

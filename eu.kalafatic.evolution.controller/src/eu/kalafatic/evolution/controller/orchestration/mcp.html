@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVO MCP Platform Interface</title>
+    <base href="/">
+    <link rel="stylesheet" href="/evo-style.css">
+    <style>
+        :root {
+            --bg-color: var(--evo-bg);
+            --text-color: var(--evo-text);
+            --card-bg: var(--evo-surface);
+            --border-color: var(--evo-border);
+            --primary-color: var(--evo-primary);
+            --primary-hover: var(--evo-primary-hover);
+            --success-color: var(--evo-success);
+            --error-color: var(--evo-danger);
+            --warning-color: var(--evo-warning);
+            --secondary-color: var(--evo-text-muted);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: var(--evo-bg);
+                --text-color: var(--evo-text);
+                --card-bg: var(--evo-surface);
+                --border-color: var(--evo-border);
+                --primary-color: var(--evo-primary);
+            }
+        }
+
+        body {
+            font-family: var(--evo-font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 14px 16px 40px;
+        }
+
+        .container > header {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        h1 { margin: 0; }
+
+        .grid {
+            display: flex;
+            flex-direction: row;
+            gap: 0;
+            overflow: hidden;
+        }
+
+        aside {
+            width: 360px;
+            min-width: 250px;
+            max-width: 600px;
+            overflow-y: auto;
+        }
+
+        main {
+            flex: 1;
+            min-width: 300px;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 768px) {
+            .grid { flex-direction: column; }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .info-item {
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+
+        .info-label { font-weight: bold; }
+        .status-running { color: var(--success-color); font-weight: bold; }
+
+        .tool-list {
+            max-height: 420px;
+            overflow-y: auto;
+        }
+
+        .tool-item {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .tool-item:hover {
+            background-color: rgba(0, 123, 255, 0.08);
+            border-color: var(--primary-color);
+        }
+
+        .tool-item.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(0, 123, 255, 0.12);
+        }
+
+        .tool-name { font-weight: bold; color: var(--primary-color); }
+        .tool-desc { font-size: 0.85rem; margin-top: 5px; color: var(--secondary-color); }
+
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+
+        select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: monospace;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+
+        textarea { height: 160px; resize: vertical; }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.85; }
+
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-secondary { background-color: var(--secondary-color); color: white; }
+        .btn-danger { background-color: var(--error-color); color: white; }
+        .btn-success { background-color: var(--success-color); color: white; }
+
+        .response-area {
+            background-color: #121212;
+            color: #4af626;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            min-height: 200px;
+            max-height: 450px;
+            white-space: pre-wrap;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .response-meta {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--secondary-color);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+
+        .status-ok { background-color: var(--success-color); color: white; }
+        .status-error { background-color: var(--error-color); color: white; }
+        .status-warn { background-color: var(--warning-color); color: white; }
+
+        .schema-badge {
+            font-size: 0.75rem;
+            background: var(--evo-surface-hover);
+            color: var(--evo-text-secondary);
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: 6px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <header id="evo-global-nav" class="topbar">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <span class="brand-name">EVOLUTION AI PLATFORM</span>
+        <span class="brand-sub">mcp</span>
+      </div>
+      <nav class="views" id="nav">
+        <a class="view-btn" href="/experimental/chat">Chat</a>
+        <a class="view-btn" href="/experimental/architecture">Architecture</a>
+        <a class="view-btn" href="/experimental/forge">Forge Lab</a>
+        <a class="view-btn active" href="/mcp">MCP Tools</a>
+        <a class="view-btn" href="/develop">Develop</a>
+        <a class="view-btn" href="/mutation">Mutation</a>
+        <a class="view-btn" href="/admin">Admin</a>
+      </nav>
+      <div class="top-actions">
+        <span class="tag" id="global-session-badge">Session: Active</span>
+        <a class="btn" href="/server/status">Analytics</a>
+      </div>
+    </header>
+
+<div class="container" style="margin-top: 15px;">
+    <header>
+        <h1>Model Context Protocol (MCP) Platform</h1>
+        <p style="margin: 5px 0 0; color: var(--secondary-color); font-size: 0.9rem;">Authoritative Tool Execution, Schema Validation, Security Boundaries & Observability</p>
+    </header>
+
+    <div class="grid" id="mcp-grid">
+        <aside id="mcp-aside">
+            <div class="card">
+                <div class="card-title">Server Connection & Security</div>
+                <div class="info-item">
+                    <span class="info-label">Status:</span>
+                    <span id="server-status" class="status-running">Running</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Endpoint:</span>
+                    <span>/mcp</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Protocol:</span>
+                    <span id="server-protocol">2024-11-05</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Security Principal:</span>
+                    <span id="server-principal" style="font-weight: bold; font-family: monospace;">admin</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Session ID:</span>
+                    <span id="server-session" style="font-family: monospace; font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; max-width: 180px;">N/A</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Tools Available:</span>
+                    <span id="tool-count">0</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Current Time:</span>
+                    <span id="current-time"></span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>Tool Explorer</span>
+                    <button class="btn-secondary" style="padding: 2px 8px; font-size: 0.75rem;" onclick="loadTools()">Refresh</button>
+                </div>
+                <div id="tool-list" class="tool-list">
+                    <p>Loading tools...</p>
+                </div>
+            </div>
+        </aside>
+
+        <div class="evo-sash evo-sash-v" id="mcp-sash" style="margin: 0 8px;"></div>
+
+        <main>
+            <div class="card">
+                <div class="card-title">Tool Execution & Schema Inspection</div>
+                <div style="margin-bottom: 15px;">
+                    <label for="tool-select">Select MCP Tool:</label>
+                    <select id="tool-select" onchange="onToolSelectChange()">
+                        <option value="">-- Choose a tool --</option>
+                    </select>
+                </div>
+
+                <div id="tool-schema-details" style="display: none; margin-bottom: 15px; padding: 10px; background: rgba(0,123,255,0.04); border: 1px dashed var(--border-color); border-radius: 4px; font-size: 0.85rem;">
+                    <div><strong>Description:</strong> <span id="schema-desc"></span></div>
+                    <div style="margin-top: 5px;"><strong>Required Parameters:</strong> <span id="schema-required" style="font-family: monospace;"></span></div>
+                </div>
+
+                <label for="request-args">Arguments (JSON Schema Validated):</label>
+                <textarea id="request-args" placeholder='{ "arg": "value" }'></textarea>
+
+                <div class="actions">
+                    <button class="btn-primary" onclick="executeTool()">Invoke Tool</button>
+                    <button class="btn-secondary" onclick="formatJson()">Format JSON</button>
+                    <button class="btn-secondary" onclick="clearRequest()">Clear</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>Execution Output & Structured Diagnostics</span>
+                    <span id="exec-status"></span>
+                </div>
+                <div id="response-viewer" class="response-area">Waiting for tool execution...</div>
+
+                <div class="response-meta">
+                    <span id="exec-time"></span>
+                    <span id="exec-session"></span>
+                </div>
+
+                <div class="actions" style="margin-top: 15px;">
+                    <button class="btn-secondary" onclick="copyResponse()">Copy Output</button>
+                    <button class="btn-secondary" onclick="downloadResponse()">Download JSON</button>
+                    <button class="btn-secondary" onclick="clearResponse()">Clear</button>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="/auth-integration.js"></script>
+<script>
+    let registeredTools = [];
+
+    async function loadInfo() {
+        try {
+            const response = await fetch('/ui/info');
+            const info = await response.json();
+            document.getElementById('server-protocol').textContent = info.version || '2024-11-05';
+            document.getElementById('server-principal').textContent = info.principal || 'admin';
+            document.getElementById('server-session').textContent = info.sessionId || 'N/A';
+        } catch (e) {
+            console.error('Failed to load server info', e);
+        }
+    }
+
+    async function loadTools() {
+        try {
+            const response = await fetch('/ui/tools');
+            registeredTools = await response.json();
+
+            const toolList = document.getElementById('tool-list');
+            const toolSelect = document.getElementById('tool-select');
+
+            toolList.innerHTML = '';
+            toolSelect.innerHTML = '<option value="">-- Choose a tool --</option>';
+            document.getElementById('tool-count').textContent = registeredTools.length;
+
+            registeredTools.forEach(tool => {
+                const div = document.createElement('div');
+                div.className = 'tool-item';
+                div.id = `tool-item-${tool.name}`;
+                div.onclick = () => selectTool(tool.name);
+                div.innerHTML = `
+                    <div class="tool-name">${tool.name}</div>
+                    <div class="tool-desc">${tool.description}</div>
+                `;
+                toolList.appendChild(div);
+
+                const option = document.createElement('option');
+                option.value = tool.name;
+                option.textContent = tool.name;
+                toolSelect.appendChild(option);
+            });
+        } catch (e) {
+            document.getElementById('tool-list').innerHTML = '<p style="color:red">Failed to load tools</p>';
+        }
+    }
+
+    function selectTool(name) {
+        document.querySelectorAll('.tool-item').forEach(el => el.classList.remove('selected'));
+        const item = document.getElementById(`tool-item-${name}`);
+        if (item) item.classList.add('selected');
+
+        document.getElementById('tool-select').value = name;
+
+        const tool = registeredTools.find(t => t.name === name);
+        const schemaDiv = document.getElementById('tool-schema-details');
+        if (tool) {
+            schemaDiv.style.display = 'block';
+            document.getElementById('schema-desc').textContent = tool.description || 'No description';
+            const req = (tool.inputSchema && tool.inputSchema.required) ? tool.inputSchema.required.join(', ') : 'None';
+            document.getElementById('schema-required').textContent = req;
+
+            const template = {};
+            if (tool.inputSchema && tool.inputSchema.properties) {
+                for (const [k, v] of Object.entries(tool.inputSchema.properties)) {
+                    template[k] = v.type === 'integer' || v.type === 'number' ? 0 : (v.type === 'boolean' ? false : "");
+                }
+            }
+            document.getElementById('request-args').value = JSON.stringify(template, null, 2);
+        } else {
+            schemaDiv.style.display = 'none';
+        }
+    }
+
+    function onToolSelectChange() {
+        const name = document.getElementById('tool-select').value;
+        if (name) selectTool(name);
+    }
+
+    async function executeTool() {
+        const toolName = document.getElementById('tool-select').value;
+        const argsText = document.getElementById('request-args').value;
+
+        if (!toolName) {
+            alert('Please select a tool');
+            return;
+        }
+
+        let args;
+        try {
+            args = JSON.parse(argsText || '{}');
+        } catch (e) {
+            alert('Invalid JSON in arguments: ' + e.message);
+            return;
+        }
+
+        const responseViewer = document.getElementById('response-viewer');
+        const execStatus = document.getElementById('exec-status');
+        const execTime = document.getElementById('exec-time');
+        const execSession = document.getElementById('exec-session');
+
+        responseViewer.textContent = 'Executing tool ' + toolName + '...';
+        execStatus.innerHTML = '';
+        execTime.textContent = '';
+        execSession.textContent = '';
+
+        const startTime = performance.now();
+        try {
+            const response = await fetch('/ui/execute', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tool: toolName, arguments: args })
+            });
+
+            const result = await response.json();
+            const duration = (performance.now() - startTime).toFixed(0);
+
+            responseViewer.textContent = JSON.stringify(result, null, 2);
+            execTime.textContent = `Duration: ${duration}ms`;
+
+            if (response.ok && !result.isError) {
+                execStatus.innerHTML = '<span class="status-badge status-ok">Success</span>';
+            } else {
+                execStatus.innerHTML = '<span class="status-badge status-error">Error</span>';
+            }
+        } catch (e) {
+            responseViewer.textContent = 'Network / Server Error: ' + e.message;
+            execStatus.innerHTML = '<span class="status-badge status-error">Error</span>';
+        }
+    }
+
+    function formatJson() {
+        const textarea = document.getElementById('request-args');
+        try {
+            const obj = JSON.parse(textarea.value);
+            textarea.value = JSON.stringify(obj, null, 2);
+        } catch (e) {
+            alert('Cannot format: Invalid JSON');
+        }
+    }
+
+    function clearRequest() {
+        document.getElementById('tool-select').value = '';
+        document.getElementById('request-args').value = '';
+        document.getElementById('tool-schema-details').style.display = 'none';
+        document.querySelectorAll('.tool-item').forEach(el => el.classList.remove('selected'));
+    }
+
+    function clearResponse() {
+        document.getElementById('response-viewer').textContent = 'Waiting for tool execution...';
+        document.getElementById('exec-status').innerHTML = '';
+        document.getElementById('exec-time').textContent = '';
+        document.getElementById('exec-session').textContent = '';
+    }
+
+    function copyResponse() {
+        const content = document.getElementById('response-viewer').textContent;
+        navigator.clipboard.writeText(content).then(() => {
+            alert('Output copied to clipboard');
+        });
+    }
+
+    function downloadResponse() {
+        const content = document.getElementById('response-viewer').textContent;
+        const blob = new Blob([content], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `mcp-result-${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function updateTime() {
+        document.getElementById('current-time').textContent = new Date().toLocaleTimeString();
+    }
+
+    // Init
+    updateTime();
+    setInterval(updateTime, 1000);
+    loadInfo();
+    loadTools();
+
+    // Draggable Sash Implementation
+    (function() {
+        const sash = document.getElementById('mcp-sash');
+        const aside = document.getElementById('mcp-aside');
+        const container = document.getElementById('mcp-grid');
+        if (!sash || !aside || !container) return;
+
+        let isDragging = false;
+
+        sash.addEventListener('mousedown', function(e) {
+            isDragging = true;
+            sash.classList.add('active');
+            document.body.style.cursor = 'col-resize';
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!isDragging) return;
+            const rect = container.getBoundingClientRect();
+            let newWidth = e.clientX - rect.left;
+            if (newWidth < 200) newWidth = 200;
+            if (newWidth > rect.width - 250) newWidth = rect.width - 250;
+            aside.style.width = newWidth + 'px';
+        });
+
+        document.addEventListener('mouseup', function() {
+            if (isDragging) {
+                isDragging = false;
+                sash.classList.remove('active');
+                document.body.style.cursor = '';
+            }
+        });
+    })();
+</script>
+
+</body>
+</html>

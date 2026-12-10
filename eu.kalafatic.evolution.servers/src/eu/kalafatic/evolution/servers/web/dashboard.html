@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evolution Intelligence Portal</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="window-frame" style="height: 100vh; border-radius: 0;">
+        <div class="title-bar">
+            <div class="title-text">Evolution Intelligence Portal - [Home]</div>
+            <div class="title-controls">
+                <div class="control-btn">_</div>
+                <div class="control-btn">□</div>
+                <div class="control-btn close">X</div>
+            </div>
+        </div>
+
+        <header class="portal-header">
+            <div class="logo-container">
+                <span style="font-size: 20px;">🧬</span>
+                <span>Evolution</span>
+            </div>
+            <nav class="breadcrumbs">
+                <a href="/dashboard.html">Home</a> <span class="sep">/</span> <span id="current-page">Intelligence Portal</span>
+            </nav>
+            <div style="margin-left: auto; display: flex; gap: 5px;">
+                <button class="xp-button">Info</button>
+                <button class="xp-button">Help</button>
+                <button id="logoutBtn" class="xp-button">Sign Out</button>
+            </div>
+        </header>
+
+        <div class="portal-container" id="portal-container">
+            <aside class="sidebar-left" id="sidebar-left">
+                <nav class="nav-menu">
+                    <div class="nav-section-title">Workflow Tools</div>
+                    <ul>
+                        <li><a href="/experimental/chat" class="nav-link">💬 AI Chat</a></li>
+                        <li><a href="/experimental/architecture" class="nav-link">📐 Architecture</a></li>
+                        <li><a href="/experimental/forge" class="nav-link">🛠️ Forge Lab</a></li>
+                        <li><a href="/experimental/evolution/tree" class="nav-link">🌳 Evolution Tree</a></li>
+                        <li><a href="/develop" class="nav-link">🤖 Develop Agent</a></li>
+                    </ul>
+                    <div class="nav-section-title">Platform</div>
+                    <ul>
+                        <li><a href="/server/status" class="nav-link">📊 System Analytics</a></li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <div class="evo-sash evo-sash-v" id="sash-left"></div>
+
+            <main class="portal-main">
+                <section class="welcome-section">
+                    <h1>Autonomous Intelligence Portal</h1>
+                    <p style="font-style: italic; color: #666; margin-bottom: 20px;">Evolving software architectures through iterative AI reasoning.</p>
+
+                    <div style="background: #F0F0F0; border: 1px solid #ACA899; padding: 20px; border-radius: 8px; margin-bottom: 30px; text-align: center;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">🛡️</div>
+                        <h2 style="margin: 0; color: #003399;">System Operational</h2>
+                        <p>All evolutionary engines are standing by for task assignment.</p>
+                        <button class="xp-button" style="padding: 8px 20px; font-weight: bold;">Initialize New Trajectory</button>
+                    </div>
+
+                    <div class="features-summary">
+                        <div class="summary-item">
+                            <h3>Darwinian Synthesis</h3>
+                            <p>Recursive mutation and selection cycles driven by specialized LLM agents.</p>
+                        </div>
+                        <div class="summary-item">
+                            <h3>Architectural Genome</h3>
+                            <p>Persistent lineage of evolved solutions with full traceability of every mutation.</p>
+                        </div>
+                        <div class="summary-item">
+                            <h3>Neural Forge</h3>
+                            <p>Domain-specific model optimization and fine-tuning for architectural precision.</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <div class="evo-sash evo-sash-v" id="sash-right"></div>
+
+            <aside class="sidebar-right" id="sidebar-right">
+                <div class="session-panel">
+                    <h3>Session Context</h3>
+                    <div id="userInfo">
+                        <div class="info-group">
+                            <span class="label">Principal</span>
+                            <span id="displayUsername" class="value">...</span>
+                        </div>
+                        <div class="info-group">
+                            <span class="label">Access Level</span>
+                            <span id="displayRole" class="value">...</span>
+                        </div>
+                        <div class="info-group">
+                            <span class="label">Identity Token</span>
+                            <span id="displaySessionId" class="value code">...</span>
+                        </div>
+                        <div class="info-group">
+                            <span class="label">Active Workflow</span>
+                            <span id="displayWorkflow" class="value status">GENERAL</span>
+                        </div>
+                    </div>
+
+                    <div class="forge-sessions-block">
+                        <h4>Forge Sessions</h4>
+                        <div id="forge-sessions-list">
+                            <span style="color:#888; font-size:11px;">Loading…</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; font-size: 11px; color: #666; text-align: center;">
+                    <hr style="border: none; border-top: 1px solid #ACA899; margin-bottom: 10px;">
+                    Evolution OS v4.0.5<br>
+                    Microsoft Windows XP Professional
+                </div>
+            </aside>
+        </div>
+    </div>
+    <script src="/js/auth.js"></script>
+    <style>
+        /* Forge session rows + Darwin contextual action menu (Family UX Standard v1.0) */
+        .forge-sessions-block h4 {
+            margin: 14px 0 6px 0;
+            font-size: 11px;
+            color: var(--evo-primary, var(--evo-primary));
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--evo-border, var(--evo-border));
+            padding-bottom: 2px;
+        }
+        .session-row {
+            padding: 5px 7px;
+            margin-bottom: 4px;
+            border: 1px solid var(--evo-border, var(--evo-border));
+            border-radius: 4px;
+            background: var(--evo-surface-alt, var(--evo-surface-alt));
+            font-size: 11px;
+            cursor: context-menu;
+            user-select: none;
+        }
+        .session-row:hover { background: var(--evo-primary-light, var(--evo-primary-light)); }
+        .session-row .status-chip {
+            float: right;
+            font-size: 10px;
+            color: var(--evo-text-secondary, var(--evo-text-secondary));
+        }
+        #evo-ctx-menu {
+            position: fixed;
+            z-index: 10000;
+            min-width: 200px;
+            background: #ffffff;
+            border: 1px solid var(--evo-text-muted);
+            box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.25);
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-size: 12px;
+            padding: 3px 0;
+        }
+        .ctx-menu-item {
+            padding: 6px 22px 6px 14px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .ctx-menu-item:hover, .ctx-menu-item.active {
+            background: var(--evo-primary);
+            color: #ffffff;
+        }
+        .ctx-menu-item.disabled { color: var(--evo-text-muted); cursor: default; }
+        .ctx-menu-item.disabled:hover, .ctx-menu-item.disabled.active {
+            background: transparent;
+            color: var(--evo-text-muted);
+        }
+        .ctx-menu-sep {
+            border-top: 1px solid var(--evo-border);
+            margin: 4px 0;
+        }
+        .ctx-menu-item.dangerous { color: var(--evo-danger); }
+        .ctx-menu-item.dangerous:hover, .ctx-menu-item.dangerous.active {
+            background: var(--evo-danger);
+            color: #ffffff;
+        }
+    </style>
+    <script>
+        (function() {
+            function authHeaders() {
+                var headers = { 'x-evo-runtime': 'SWT' };
+                var sessionId = localStorage.getItem('sessionId') || sessionStorage.getItem('sessionId');
+                if (sessionId && sessionId !== 'null' && sessionId !== 'undefined') {
+                    headers['Authorization'] = 'Bearer ' + sessionId;
+                }
+                return headers;
+            }
+
+            // ---------------------------------------------------------------
+            // Forge session rows (ctx-targets for the contextual action menu)
+            // ---------------------------------------------------------------
+            async function loadForgeSessions() {
+                var container = document.getElementById('forge-sessions-list');
+                if (!container) return;
+                try {
+                    var res = await fetch('/forge/sessions?runtime=SWT', { headers: authHeaders(), credentials: 'include' });
+                    if (!res.ok) {
+                        container.innerHTML = '<span style="color:#888; font-size:11px;">Session list unavailable (' + res.status + ')</span>';
+                        return;
+                    }
+                    var sessions = await res.json();
+                    if (!Array.isArray(sessions) || sessions.length === 0) {
+                        container.innerHTML = '<span style="color:#888; font-size:11px;">No forge sessions.</span>';
+                        return;
+                    }
+                    container.innerHTML = '';
+                    sessions.forEach(function(s) {
+                        var row = document.createElement('div');
+                        row.className = 'ctx-target session-row';
+                        row.setAttribute('data-ctx-type', 'session');
+                        row.setAttribute('data-ctx-id', s.id || '');
+                        row.setAttribute('data-ctx-label', s.name || s.id || 'Forge session');
+                        var label = document.createElement('span');
+                        label.textContent = (s.name || s.id || 'Forge session');
+                        var status = document.createElement('span');
+                        status.className = 'status-chip';
+                        status.textContent = '[' + (s.status || 'IDLE') + ']';
+                        row.appendChild(label);
+                        row.appendChild(status);
+                        row.title = 'Right-click for actions';
+                        container.appendChild(row);
+                    });
+                } catch (e) {
+                    container.innerHTML = '<span style="color:#888; font-size:11px;">Session list unavailable.</span>';
+                }
+            }
+
+            // ---------------------------------------------------------------
+            // Darwin contextual action menu (Family UX Standard v1.0)
+            // Right-click .ctx-target[data-ctx-type] -> GET /api/contextual/actions
+            // -> positioned menu (Esc / click-outside close, ArrowUp/Down + Enter)
+            // -> POST /api/contextual/execute
+            // ---------------------------------------------------------------
+            var menuEl = null;
+            var menuActions = [];
+            var menuSelection = null;
+            var activeIndex = -1;
+
+            function closeMenu() {
+                if (menuEl) {
+                    menuEl.remove();
+                    menuEl = null;
+                }
+                menuActions = [];
+                menuSelection = null;
+                activeIndex = -1;
+                document.removeEventListener('keydown', onMenuKeyDown, true);
+            }
+
+            function showMenu(x, y, actions, selection) {
+                closeMenu();
+                menuActions = actions;
+                menuSelection = selection;
+                menuEl = document.createElement('div');
+                menuEl.id = 'evo-ctx-menu';
+                var lastGroup = null;
+                actions.forEach(function(action) {
+                    if (lastGroup !== null && action.group !== lastGroup) {
+                        menuEl.appendChild(document.createElement('div')).className = 'ctx-menu-sep';
+                    }
+                    lastGroup = action.group;
+                    var item = document.createElement('div');
+                    item.className = 'ctx-menu-item'
+                        + (action.enabled ? '' : ' disabled')
+                        + (action.dangerous ? ' dangerous' : '');
+                    item.textContent = action.label;
+                    item.addEventListener('mousedown', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (!action.enabled) return;
+                        executeAction(action, selection);
+                    });
+                    menuEl.appendChild(item);
+                });
+                document.body.appendChild(menuEl);
+                var rect = menuEl.getBoundingClientRect();
+                if (x + rect.width > window.innerWidth - 4) x = window.innerWidth - rect.width - 4;
+                if (y + rect.height > window.innerHeight - 4) y = window.innerHeight - rect.height - 4;
+                menuEl.style.left = Math.max(4, x) + 'px';
+                menuEl.style.top = Math.max(4, y) + 'px';
+                document.addEventListener('keydown', onMenuKeyDown, true);
+                if (actions.length > 0) selectItem(0);
+            }
+
+            function menuItems() {
+                return menuEl ? Array.prototype.slice.call(menuEl.querySelectorAll('.ctx-menu-item')) : [];
+            }
+
+            function selectItem(index) {
+                var items = menuItems();
+                if (!items.length) return;
+                activeIndex = -1;
+                // Find the nearest enabled item (guards against all-disabled lists)
+                for (var i = 0; i < items.length; i++) {
+                    var idx = ((index + i) % items.length + items.length) % items.length;
+                    if (!items[idx].classList.contains('disabled')) {
+                        activeIndex = idx;
+                        break;
+                    }
+                }
+                items.forEach(function(item, i) {
+                    item.classList.toggle('active', i === activeIndex);
+                });
+            }
+
+            function onMenuKeyDown(e) {
+                if (!menuEl) return;
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    closeMenu();
+                } else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    selectItem(activeIndex + 1);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    selectItem(activeIndex - 1);
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    var items = menuItems();
+                    if (activeIndex >= 0 && activeIndex < items.length && !items[activeIndex].classList.contains('disabled')) {
+                        executeAction(menuActions[activeIndex], menuSelection);
+                    }
+                }
+            }
+
+            function executeAction(action, selection) {
+                closeMenu();
+                fetch('/api/contextual/execute', {
+                    method: 'POST',
+                    headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders()),
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        actionId: action.actionId,
+                        objectType: selection.type,
+                        objectId: selection.id,
+                        objectLabel: selection.label
+                    })
+                }).then(function(res) { return res.json(); })
+                  .then(function(result) {
+                      window.alert(result.message || (result.ok ? 'Done.' : 'Action failed.'));
+                      if (result.ok) loadForgeSessions();
+                  })
+                  .catch(function() { window.alert('Contextual action failed (network error).'); });
+            }
+
+            document.addEventListener('contextmenu', function(e) {
+                var target = e.target && e.target.closest ? e.target.closest('.ctx-target[data-ctx-type]') : null;
+                if (!target) return;
+                e.preventDefault();
+                var selection = {
+                    type: target.getAttribute('data-ctx-type') || '',
+                    id: target.getAttribute('data-ctx-id') || '',
+                    label: target.getAttribute('data-ctx-label') || ''
+                };
+                var url = '/api/contextual/actions?type=' + encodeURIComponent(selection.type)
+                        + '&id=' + encodeURIComponent(selection.id)
+                        + '&label=' + encodeURIComponent(selection.label);
+                fetch(url, { headers: authHeaders(), credentials: 'include' })
+                    .then(function(res) { return res.ok ? res.json() : null; })
+                    .then(function(data) {
+                        var actions = (data && Array.isArray(data.actions)) ? data.actions : [];
+                        if (!actions.length) return; // nothing to show for this target
+                        showMenu(e.clientX, e.clientY, actions, selection);
+                    })
+                    .catch(function() {});
+            });
+
+            document.addEventListener('mousedown', function(e) {
+                if (menuEl && !menuEl.contains(e.target)) {
+                    closeMenu();
+                }
+            }, true);
+
+            document.addEventListener('DOMContentLoaded', loadForgeSessions);
+        })();
+    </script>
+    <script>
+        (function() {
+            function setupSash(sashId, targetEl, isLeft, containerId) {
+                const sash = document.getElementById(sashId);
+                const target = document.getElementById(targetEl);
+                const container = document.getElementById(containerId);
+                if (!sash || !target || !container) return;
+
+                let isDragging = false;
+
+                sash.addEventListener('mousedown', function(e) {
+                    isDragging = true;
+                    sash.classList.add('active');
+                    document.body.style.cursor = 'col-resize';
+                    e.preventDefault();
+                });
+
+                document.addEventListener('mousemove', function(e) {
+                    if (!isDragging) return;
+                    const rect = container.getBoundingClientRect();
+                    let newWidth = isLeft ? (e.clientX - rect.left) : (rect.right - e.clientX);
+                    if (newWidth < 120) newWidth = 120;
+                    if (newWidth > 500) newWidth = 500;
+                    target.style.width = newWidth + 'px';
+                });
+
+                document.addEventListener('mouseup', function() {
+                    if (isDragging) {
+                        isDragging = false;
+                        sash.classList.remove('active');
+                        document.body.style.cursor = '';
+                    }
+                });
+            }
+
+            setupSash('sash-left', 'sidebar-left', true, 'portal-container');
+            setupSash('sash-right', 'sidebar-right', false, 'portal-container');
+        })();
+    </script>
+</body>
+</html>

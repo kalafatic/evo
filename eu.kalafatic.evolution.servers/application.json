@@ -1,0 +1,5 @@
+{
+  "port": 28280,
+  "enableLogging": true,
+  "enabledConnectors": ["DummyConnector"]
+}

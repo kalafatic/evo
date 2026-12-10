@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVO Mutation - Interactive AI Software Engineer</title>
+    <base href="/">
+    <link rel="stylesheet" href="/evo-style.css">
+    <style>
+        :root {
+            --evo-bg: var(--evo-bg);
+            --evo-surface: #ffffff;
+            --evo-surface-alt: var(--evo-surface-alt);
+            --evo-surface-hover: var(--evo-surface-hover);
+            --evo-surface-selected: var(--evo-surface-selected);
+            --evo-border: var(--evo-border);
+            --evo-border-dark: var(--evo-border-dark);
+            --evo-border-focus: var(--evo-primary);
+            --evo-text: var(--evo-text);
+            --evo-text-secondary: var(--evo-text-secondary);
+            --evo-text-muted: var(--evo-text-muted);
+            --evo-text-inverse: #ffffff;
+            --evo-font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+            --evo-font-mono: 'Consolas', 'Fira Code', 'JetBrains Mono', 'Courier New', monospace;
+            --evo-primary: var(--evo-primary);
+            --evo-primary-hover: var(--evo-primary-hover);
+            --evo-primary-light: var(--evo-primary-light);
+            --evo-primary-border: var(--evo-primary-hover);
+            --evo-success: var(--evo-success);
+            --evo-success-hover: var(--evo-success-hover);
+            --evo-success-light: var(--evo-success-light);
+            --evo-warning: var(--evo-warning);
+            --evo-warning-hover: var(--evo-warning-hover);
+            --evo-warning-light: var(--evo-warning-light);
+            --evo-danger: var(--evo-danger);
+            --evo-danger-hover: var(--evo-danger-hover);
+            --evo-danger-light: var(--evo-danger-light);
+            --evo-info: var(--evo-info);
+            --evo-info-light: var(--evo-info-light);
+            --evo-radius: 4px;
+            --evo-shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+            --evo-shadow-md: 0 2px 5px rgba(0,0,0,0.1);
+
+            --bg-primary: var(--evo-surface);
+            --bg-secondary: var(--evo-surface-alt);
+            --bg-tertiary: var(--evo-surface-hover);
+            --border: var(--evo-border);
+            --text-primary: var(--evo-text);
+            --text-dim: var(--evo-text-secondary);
+            --accent: var(--evo-primary);
+            --accent-hover: var(--evo-primary-hover);
+            --success: var(--evo-success);
+            --error: var(--evo-danger);
+            --warning: var(--evo-warning);
+            --user-msg-bg: var(--evo-primary);
+            --ai-msg-bg: var(--evo-surface-alt);
+            --diff-add-bg: var(--evo-success-light);
+            --diff-add-text: var(--evo-success);
+            --diff-del-bg: var(--evo-danger-light);
+            --diff-del-text: var(--evo-danger);
+        }
+
+        body {
+            font-family: var(--evo-font-family);
+            margin: 0; padding: 0; background-color: var(--evo-bg);
+            color: var(--text-primary); display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+        }
+
+        #app-container {
+            display: flex; flex-direction: column; height: calc(100% - 38px);
+        }
+
+        /* TOP HEADER */
+        #top-header {
+            height: 50px;
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; flex-shrink: 0; gap: 12px;
+        }
+
+        .brand-title {
+            display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05em; color: var(--text-primary);
+        }
+        .brand-badge {
+            font-size: 0.65em; background: var(--accent); color: white; padding: 2px 6px; border-radius: 3px; font-weight: 600;
+        }
+
+        .repo-controls {
+            display: flex; align-items: center; gap: 8px; flex: 1; max-width: 900px;
+        }
+        .repo-controls input, .repo-controls select {
+            padding: 5px 10px; font-size: 0.85em; border-radius: 4px; border: 1px solid var(--border);
+            background: var(--bg-primary); color: var(--text-primary);
+        }
+        #repo-url { flex: 1; }
+
+        .btn {
+            padding: 5px 12px; font-size: 0.85em; font-weight: 600; border-radius: 4px; border: 1px solid var(--border);
+            background: var(--bg-tertiary); color: var(--text-primary); cursor: pointer; transition: 0.15s;
+        }
+        .btn:hover { background: var(--border); }
+        .btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-success { background: var(--success); color: white; border-color: var(--success); }
+        .btn-danger { background: var(--error); color: white; border-color: var(--error); }
+
+        .status-pill {
+            font-size: 0.75em; padding: 4px 8px; border-radius: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px;
+        }
+        .status-pill.online { background: #dcfce7; color: #166534; }
+        .status-pill.busy { background: var(--evo-warning-light); color: var(--evo-warning); }
+
+        /* MAIN SPLIT VIEW */
+        #main-split {
+            display: flex; flex: 1; overflow: hidden;
+        }
+
+        /* LEFT CHAT PANEL */
+        #chat-panel {
+            width: 50%; display: flex; flex-direction: column; border-right: 1px solid var(--border);
+            background: var(--bg-primary);
+        }
+
+        .panel-header {
+            padding: 8px 16px; background: var(--bg-secondary); border-bottom: 1px solid var(--border);
+            font-size: 0.85em; font-weight: 600; color: var(--text-dim); display: flex; justify-content: space-between; align-items: center;
+        }
+
+        #chat-messages {
+            flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+        }
+
+        .msg-bubble {
+            max-width: 88%; padding: 10px 14px; border-radius: 6px; line-height: 1.5; font-size: 0.9em;
+            word-wrap: break-word; white-space: pre-wrap; position: relative; border: 1px solid var(--border);
+        }
+        .msg-bubble.user {
+            align-self: flex-end; background: var(--user-msg-bg); color: white; border-color: transparent;
+        }
+        .msg-bubble.ai {
+            align-self: flex-start; background: var(--ai-msg-bg); color: var(--text-primary);
+        }
+        .msg-bubble.progress {
+            align-self: flex-start; background: transparent; border-style: dashed; font-style: italic; color: var(--text-dim); font-size: 0.82em;
+        }
+        .msg-meta {
+            font-size: 0.7em; color: var(--text-dim); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 12px;
+        }
+
+        #chat-input-area {
+            padding: 12px; background: var(--bg-secondary); border-top: 1px solid var(--border);
+            display: flex; gap: 8px; align-items: center;
+        }
+        #chat-input-area input {
+            flex: 1; padding: 10px 12px; border: 1px solid var(--border); border-radius: 4px;
+            background: var(--bg-primary); color: var(--text-primary); outline: none; font-size: 0.9em;
+        }
+        #chat-input-area input:focus { border-color: var(--accent); }
+
+        /* RIGHT DIFF PANEL */
+        #diff-panel {
+            width: 50%; display: flex; flex-direction: column; background: var(--bg-secondary);
+        }
+
+        #changed-files-bar {
+            padding: 8px 12px; background: var(--bg-tertiary); border-bottom: 1px solid var(--border);
+            display: flex; gap: 8px; overflow-x: auto; font-size: 0.8em; align-items: center;
+        }
+        .file-chip {
+            padding: 3px 8px; border-radius: 3px; background: var(--bg-primary); border: 1px solid var(--border);
+            cursor: pointer; font-family: monospace; white-space: nowrap; display: flex; align-items: center; gap: 5px;
+        }
+        .file-chip.modified { color: #854d0e; font-weight: bold; }
+        .file-chip.added { color: var(--success); font-weight: bold; }
+        .file-chip.deleted { color: var(--error); font-weight: bold; }
+
+        #diff-content {
+            flex: 1; overflow: auto; padding: 12px; font-family: 'Consolas', 'Courier New', monospace; font-size: 0.82em; line-height: 1.4;
+            background: #1e1e1e; color: #d4d4d4; white-space: pre;
+        }
+
+        .diff-line-add { background: rgba(30, 126, 52, 0.25); color: #86efac; display: block; }
+        .diff-line-del { background: rgba(185, 28, 28, 0.25); color: #fca5a5; display: block; }
+        .diff-hunk-header { color: #569cd6; font-weight: bold; background: rgba(86, 156, 214, 0.15); display: block; }
+
+        .thinking-indicator {
+            display: none; align-items: center; gap: 6px; font-size: 0.8em; color: var(--accent); padding: 8px 16px;
+        }
+        .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: blink 1.4s infinite both; }
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink { 0%, 80%, 100% { opacity: 0; } 40% { opacity: 1; } }
+    </style>
+    <script src="/auth-integration.js"></script>
+</head>
+<body>
+        <header id="evo-global-nav" class="topbar">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <span class="brand-name">EVOLUTION AI PLATFORM</span>
+        <span class="brand-sub">mutation</span>
+      </div>
+      <nav class="views" id="nav">
+        <a class="view-btn" href="/experimental/chat">Chat</a>
+        <a class="view-btn" href="/experimental/architecture">Architecture</a>
+        <a class="view-btn" href="/experimental/forge">Forge Lab</a>
+        <a class="view-btn" href="/mcp">MCP Tools</a>
+        <a class="view-btn" href="/develop">Develop</a>
+        <a class="view-btn active" href="/mutation">Mutation</a>
+        <a class="view-btn" href="/admin">Admin</a>
+      </nav>
+      <div class="top-actions">
+        <span class="tag" id="global-session-badge">Session: Active</span>
+        <a class="btn" href="/server/status">Analytics</a>
+      </div>
+    </header>
+
+    <div id="app-container">
+        <!-- TOP HEADER -->
+        <div id="top-header">
+            <div class="brand-title">
+                🧬 EVO <span class="brand-badge">MUTATION</span>
+            </div>
+
+            <div class="repo-controls">
+                <input type="text" id="repo-url" placeholder="Git repository URL or local path (e.g. https://github.com/org/repo.git)" value="">
+                <input type="text" id="repo-branch" placeholder="Branch" value="main" style="width: 90px;">
+                <select id="model-select" style="max-width: 140px;" title="Select LLM Model"><option value="">Model: Loading...</option></select>
+                <button class="btn btn-primary" onclick="initSession()">Start Session</button>
+                <select id="session-select" onchange="switchSession()"><option value="Default">Session: Default</option></select>
+            </div>
+
+            <div class="status-indicators">
+                <div id="status-badge" class="status-pill online">AGENT READY</div>
+            </div>
+        </div>
+
+        <!-- MAIN SPLIT VIEW -->
+        <div id="main-split">
+            <!-- CHAT PANEL -->
+            <div id="chat-panel">
+                <div class="panel-header">
+                    <span>💬 Conversation & Reasoning</span>
+                    <div>
+                        <span id="active-session-label" style="margin-right: 8px;">Session: Default</span>
+                        <button class="btn btn-danger" style="padding: 2px 8px; font-size: 0.75em;" onclick="cancelSession()">Cancel</button>
+                    </div>
+                </div>
+
+                <div id="chat-messages">
+                    <div class="msg-bubble ai">
+                        <div class="msg-meta"><span>🤖 Mutation Agent</span><span>Just now</span></div>
+                        Hello! I am your interactive AI software engineer.
+Provide a Git repository and describe the feature, bugfix, or refactoring you want to achieve.
+I will inspect the codebase, propose exact changes, run builds & tests, and let you review and commit explicitly.
+                    </div>
+                </div>
+
+                <div id="thinking" class="thinking-indicator">
+                    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+                    <span id="thinking-text">Agent is analyzing workspace...</span>
+                </div>
+
+                <div id="chat-input-area">
+                    <input type="text" id="user-input" placeholder="Ask a question or instruct a change (e.g. 'Fix NullPointerException in UserAuth' or 'Add unit tests for payment service')" onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+                </div>
+            </div>
+
+            <!-- DIFF PANEL -->
+            <div id="diff-panel">
+                <div class="panel-header">
+                    <span>📝 First-Class Diff Review & Verification</span>
+                    <div style="display: flex; gap: 6px;">
+                        <button class="btn" onclick="runBuildAndTest()">🧪 Build & Test</button>
+                        <button class="btn btn-success" onclick="approveChanges()">✅ Approve</button>
+                        <button class="btn" onclick="commitChanges()">💾 Commit</button>
+                        <button class="btn" onclick="pushChanges()">🚀 Push</button>
+                        <button class="btn" onclick="fetchDiff()">🔄 Refresh</button>
+                    </div>
+                </div>
+
+                <div id="changed-files-bar">
+                    <span style="color: var(--text-dim); font-size: 0.85em; font-weight: bold;">Files:</span>
+                    <div id="files-list" style="display: flex; gap: 6px; align-items: center;">
+                        <span style="color: var(--text-dim); font-style: italic;">No uncommitted changes</span>
+                    </div>
+                </div>
+
+                <div id="diff-content">Select a session or run a command to view workspace diffs...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSessionId = 'Default';
+        let lastSequenceNumber = 0;
+        let isPolling = false;
+
+        function getBaseUrl() {
+            return (window.location.protocol === 'file:') ? 'http://localhost:28080' : '';
+        }
+
+        async function fetchModels() {
+            try {
+                const statusRes = await fetch(getBaseUrl() + '/server/status?runtime=SWT');
+                const statusData = await statusRes.json();
+
+                const settingsRes = await fetch(getBaseUrl() + '/server/orchestrator/settings?runtime=SWT');
+                const settingsData = await settingsRes.json();
+
+                const select = document.getElementById('model-select');
+                const currentVal = select.value;
+                select.innerHTML = '';
+
+                const activeDefault = settingsData.localModel || settingsData.remoteModel || 'evo';
+
+                if (statusData.ollama && statusData.ollama.models && statusData.ollama.models.length > 0) {
+                    statusData.ollama.models.forEach(m => {
+                        const opt = document.createElement('option');
+                        opt.value = m.name;
+                        opt.text = m.name;
+                        if (m.name === currentVal || (!currentVal && m.name === activeDefault)) {
+                            opt.selected = true;
+                        }
+                        select.appendChild(opt);
+                    });
+                }
+
+                if (select.options.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = activeDefault;
+                    opt.text = activeDefault;
+                    opt.selected = true;
+                    select.appendChild(opt);
+                }
+            } catch (err) {
+                console.error('Failed to fetch LLM models:', err);
+            }
+        }
+
+        async function initSession() {
+            const repoUrl = document.getElementById('repo-url').value.trim();
+            const branch = document.getElementById('repo-branch').value.trim() || 'main';
+            const model = document.getElementById('model-select').value;
+            const sessionId = 'mutation-' + Math.random().toString(36).substring(2, 9);
+
+            try {
+                const res = await fetch(getBaseUrl() + '/mutation/session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ repoUrl, branch, sessionId, model })
+                });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    currentSessionId = data.sessionId;
+                    document.getElementById('active-session-label').innerText = 'Session: ' + currentSessionId;
+                    await refreshSessionList();
+                    fetchDiff();
+                } else {
+                    alert('Session creation error: ' + (data.error || 'Unknown error'));
+                }
+            } catch (err) {
+                console.error('Failed to init mutation session:', err);
+            }
+        }
+
+        async function refreshSessionList() {
+            try {
+                const res = await fetch(getBaseUrl() + '/mutation/sessions');
+                const sessions = await res.json();
+                const select = document.getElementById('session-select');
+                select.innerHTML = '';
+                sessions.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.sessionId;
+                    opt.text = s.sessionId + ' (' + (s.branch || 'main') + ' - ' + (s.status || 'ACTIVE') + ')';
+                    if (s.sessionId === currentSessionId) opt.selected = true;
+                    select.appendChild(opt);
+                });
+            } catch (err) {}
+        }
+
+        function switchSession() {
+            const select = document.getElementById('session-select');
+            if (select.value) {
+                currentSessionId = select.value;
+                document.getElementById('active-session-label').innerText = 'Session: ' + currentSessionId;
+                document.getElementById('chat-messages').innerHTML = '';
+                lastSequenceNumber = 0;
+                fetchDiff();
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = '';
+            const model = document.getElementById('model-select').value;
+
+            try {
+                document.getElementById('thinking').style.display = 'flex';
+                document.getElementById('status-badge').innerText = 'AGENT BUSY';
+                document.getElementById('status-badge').className = 'status-pill busy';
+
+                await fetch(getBaseUrl() + '/task?runtime=SWT', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: text, sessionId: currentSessionId, model: model })
+                });
+            } catch (err) {
+                console.error('Error sending message:', err);
+            }
+        }
+
+        async function cancelSession() {
+            if (!confirm('Cancel current mutation session?')) return;
+            try {
+                const res = await fetch(getBaseUrl() + '/mutation/cancel', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId: currentSessionId })
+                });
+                const data = await res.json();
+                alert(data.message || 'Cancelled');
+                document.getElementById('thinking').style.display = 'none';
+                document.getElementById('status-badge').innerText = 'CANCELLED';
+                refreshSessionList();
+            } catch (err) {
+                alert('Cancel failed: ' + err.message);
+            }
+        }
+
+        async function approveChanges() {
+            try {
+                const res = await fetch(getBaseUrl() + '/mutation/approve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId: currentSessionId, approve: true })
+                });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    alert('Changes approved and applied to workspace.');
+                    fetchDiff();
+                } else {
+                    alert('Approval error: ' + (data.error || 'Failed'));
+                }
+            } catch (err) {
+                alert('Approval failed: ' + err.message);
+            }
+        }
+
+        async function pollConversation() {
+            if (isPolling) return;
+            isPolling = true;
+            try {
+                const res = await fetch(getBaseUrl() + '/server/conversation/' + currentSessionId + '?runtime=SWT');
+                const messages = await res.json();
+                if (Array.isArray(messages)) {
+                    messages.forEach(appendMessage);
+                }
+            } catch (err) {
+            } finally {
+                isPolling = false;
+            }
+        }
+
+        function appendMessage(msg) {
+            if (msg.sequenceNumber <= lastSequenceNumber) return;
+            lastSequenceNumber = msg.sequenceNumber;
+
+            const chat = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+
+            let agentType = msg.agentType || 'ai';
+            let isUser = agentType.includes('user') || (msg.sender && msg.sender.toLowerCase().includes('you'));
+            div.className = 'msg-bubble ' + (isUser ? 'user' : 'ai') + (msg.priority === 1 ? ' progress' : '');
+
+            const meta = document.createElement('div');
+            meta.className = 'msg-meta';
+            meta.innerHTML = `<span><b>${msg.sender || 'Agent'}</b></span><span>${msg.timestamp || ''}</span>`;
+
+            const content = document.createElement('div');
+            content.innerText = msg.text;
+
+            div.appendChild(meta);
+            div.appendChild(content);
+
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+
+            if (msg.isTerminal) {
+                document.getElementById('thinking').style.display = 'none';
+                document.getElementById('status-badge').innerText = 'AGENT READY';
+                document.getElementById('status-badge').className = 'status-pill online';
+                fetchDiff();
+            }
+        }
+
+        async function fetchDiff() {
+            try {
+                const res = await fetch(getBaseUrl() + '/mutation/diff?sessionId=' + currentSessionId);
+                const data = await res.json();
+
+                const filesBar = document.getElementById('files-list');
+                const diffContent = document.getElementById('diff-content');
+
+                if (data.changedFiles && data.changedFiles.length > 0) {
+                    filesBar.innerHTML = '';
+                    data.changedFiles.forEach(f => {
+                        const chip = document.createElement('span');
+                        let typeClass = 'modified';
+                        if (f.startsWith('A ') || f.startsWith('?? ')) typeClass = 'added';
+                        if (f.startsWith('D ')) typeClass = 'deleted';
+                        chip.className = 'file-chip ' + typeClass;
+                        chip.innerText = f;
+                        filesBar.appendChild(chip);
+                    });
+                } else {
+                    filesBar.innerHTML = '<span style="color: var(--text-dim); font-style: italic;">No uncommitted changes</span>';
+                }
+
+                if (data.diff && data.diff.trim().length > 0) {
+                    diffContent.innerHTML = formatDiff(data.diff);
+                } else {
+                    diffContent.innerText = 'No workspace modifications present.';
+                }
+            } catch (err) {
+                console.error('Failed to fetch diff:', err);
+            }
+        }
+
+        function formatDiff(rawDiff) {
+            const lines = rawDiff.split('\n');
+            return lines.map(line => {
+                let escaped = line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                if (line.startsWith('+') && !line.startsWith('+++')) {
+                    return `<span class="diff-line-add">${escaped}</span>`;
+                } else if (line.startsWith('-') && !line.startsWith('---')) {
+                    return `<span class="diff-line-del">${escaped}</span>`;
+                } else if (line.startsWith('@@')) {
+                    return `<span class="diff-hunk-header">${escaped}</span>`;
+                }
+                return escaped;
+            }).join('\n');
+        }
+
+        async function commitChanges() {
+            const msg = prompt('Enter commit message:', 'Mutation interactive update');
+            if (msg === null) return;
+            try {
+                const res = await fetch(getBaseUrl() + '/mutation/commit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId: currentSessionId, message: msg })
+                });
+                const data = await res.json();
+                alert(data.message || data.error || 'Done');
+                fetchDiff();
+            } catch (err) {
+                alert('Commit failed: ' + err.message);
+            }
+        }
+
+        async function pushChanges() {
+            if (!confirm('Push changes to remote repository? (Explicit user authorization required)')) return;
+            try {
+                const res = await fetch(getBaseUrl() + '/mutation/push', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId: currentSessionId })
+                });
+                const data = await res.json();
+                alert(data.message || data.error || 'Done');
+            } catch (err) {
+                alert('Push failed: ' + err.message);
+            }
+        }
+
+        async function runBuildAndTest() {
+            document.getElementById('diff-content').innerText = 'Executing workspace build and tests...\n';
+            try {
+                const res = await fetch(getBaseUrl() + '/mutation/build', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId: currentSessionId })
+                });
+                const data = await res.json();
+                document.getElementById('diff-content').innerText = data.output || data.error || 'No output returned.';
+            } catch (err) {
+                document.getElementById('diff-content').innerText = 'Build execution error: ' + err.message;
+            }
+        }
+
+        refreshSessionList();
+        fetchModels();
+        setInterval(pollConversation, 1000);
+        setInterval(fetchDiff, 3000);
+    </script>
+</body>
+</html>

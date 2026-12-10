@@ -1,0 +1,3909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forge Models</title>
+    <style>
+        /* =====================================================================
+           FORGE MODELS — PROFESSIONAL DESIGN SYSTEM (self-contained)
+           Rendered inside the SWT Browser (WebKitGTK) via file:// and served
+           over HTTP by the EVO server. No external CSS dependency: the page
+           must render identically in both contexts.
+           ===================================================================== */
+        :root {
+            /* Light theme tokens (concrete values, matching EvoStyleManager). */
+            --evo-bg: #f4f6f9;
+            --evo-surface: #ffffff;
+            --evo-surface-alt: #f7f9fb;
+            --evo-surface-hover: #eceff4;
+            --evo-surface-selected: #e8effa;
+            --evo-border: #d7dce4;
+            --evo-border-dark: #c3cad5;
+            --evo-border-focus: #2f6bd8;
+            --evo-text: #1b2434;
+            --evo-text-secondary: #5c6a7e;
+            --evo-text-muted: #8b96a8;
+            --evo-text-inverse: #ffffff;
+            --evo-font-family: 'Inter', 'Segoe UI', 'DejaVu Sans', system-ui, Roboto, Helvetica, Arial, sans-serif;
+            --evo-font-mono: 'JetBrains Mono', 'DejaVu Sans Mono', 'Consolas', 'Courier New', monospace;
+            --evo-primary: #2f6bd8;
+            --evo-primary-hover: #2559ba;
+            --evo-primary-light: #e8effa;
+            --evo-primary-border: #2f6bd8;
+            --evo-success: #1f8a4c;
+            --evo-success-hover: #1a7040;
+            --evo-success-light: #e7f4ec;
+            --evo-warning: #a86a00;
+            --evo-warning-hover: #8a5600;
+            --evo-warning-light: #fdf3e2;
+            --evo-danger: #c23b2e;
+            --evo-danger-hover: #a03227;
+            --evo-danger-light: #fbeceb;
+            --evo-info: #2b7fbe;
+            --evo-info-light: #e7f1f9;
+            --evo-radius: 2px;
+            --evo-shadow-sm: 0 1px 2px rgba(16,24,40,0.06);
+            --evo-shadow-md: 0 4px 12px rgba(16,24,40,0.10);
+
+            /* Compatibility aliases used by existing page logic. */
+            --bg-primary: var(--evo-surface);
+            --bg-secondary: var(--evo-surface-alt);
+            --border: var(--evo-border);
+            --text: var(--evo-text);
+            --text-dim: var(--evo-text-secondary);
+            --accent: var(--evo-primary);
+            --accent-hover: var(--evo-primary-hover);
+            --error: var(--evo-danger);
+            --success: var(--evo-success);
+
+            /* Design system metrics (single source of truth for dimensions). */
+            --radius: 2px;
+            --font-base: 13px;
+            --font-sm: 12px;
+            --font-xs: 11px;
+            --font-xxs: 10px;
+            --ctrl-h: 28px;      /* standard control height */
+            --ctrl-h-sm: 24px;   /* compact control height */
+            --ctrl-h-lg: 32px;   /* large control height */
+            --icon: 16px;        /* standard icon container */
+            --header-h: 36px;    /* application header */
+            --toolbar-h: 42px;   /* session toolbar */
+            --space-1: 4px;
+            --space-2: 8px;
+            --space-3: 12px;
+            --space-4: 16px;
+            --sidebar-w: 264px;
+            --panels-w: 320px;
+            --z-sash: 10;
+            --z-overlay: 1000;
+            --z-viz-expand: 9999;
+            --z-panel-max: 10000;
+            --z-modal: 20000;
+            --z-tooltip: 30000;
+        }
+
+        [data-theme="dark"] {
+            --evo-bg: #12161f;
+            --evo-surface: #1c2230;
+            --evo-surface-alt: #232b3c;
+            --evo-surface-hover: #181d29;
+            --evo-surface-selected: #26334c;
+            --evo-border: #2e394c;
+            --evo-border-dark: #3c4a61;
+            --evo-border-focus: #5b8feb;
+            --evo-text: #e7ebf3;
+            --evo-text-secondary: #93a0b4;
+            --evo-text-muted: #6b7789;
+            --evo-primary: #5b8feb;
+            --evo-primary-hover: #4a7fe0;
+            --evo-primary-light: #24344e;
+            --evo-primary-border: #5b8feb;
+            --evo-success: #46c58a;
+            --evo-success-hover: #37b577;
+            --evo-success-light: #1d3a2c;
+            --evo-warning: #e2ad4e;
+            --evo-warning-hover: #c99a3f;
+            --evo-warning-light: #3d3320;
+            --evo-danger: #ef7a6f;
+            --evo-danger-hover: #e0655a;
+            --evo-danger-light: #432422;
+            --evo-info: #62b6ea;
+            --evo-info-light: #1f3a4d;
+        }
+
+        /* ---------------------------------------------------------------------
+           Reset & base
+           --------------------------------------------------------------------- */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            font-family: var(--evo-font-family);
+            font-size: var(--font-base);
+            line-height: 1.45;
+            background-color: var(--evo-bg);
+            color: var(--evo-text);
+        }
+
+        a { color: var(--evo-primary); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: var(--evo-border-dark);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: var(--evo-text-muted); border: 2px solid transparent; background-clip: padding-box; }
+
+        /* ---------------------------------------------------------------------
+           Application header (was missing in the SWT file:// context)
+           --------------------------------------------------------------------- */
+        #evo-global-nav.topbar {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            height: var(--header-h);
+            flex-shrink: 0;
+            padding: 0 var(--space-4);
+            background: var(--evo-surface);
+            border-bottom: 1px solid var(--evo-border);
+        }
+        .brand { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+        .brand-mark {
+            width: 10px; height: 10px; flex-shrink: 0;
+            background: var(--evo-primary);
+            border-radius: 2px;
+        }
+        .brand-name {
+            font-size: 13px; font-weight: 600; letter-spacing: .3px;
+            color: var(--evo-text); white-space: nowrap;
+        }
+        .brand-sub {
+            font-size: 11px; font-family: var(--evo-font-mono);
+            color: var(--evo-text-muted); white-space: nowrap;
+        }
+        .topbar .views { display: flex; gap: 2px; min-width: 0; }
+        .view-btn {
+            display: inline-flex; align-items: center;
+            height: 26px; padding: 0 10px;
+            border: 1px solid transparent;
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--evo-text-secondary);
+            font-size: var(--font-sm);
+            cursor: pointer; white-space: nowrap;
+        }
+        .view-btn:hover { background: var(--evo-surface-hover); color: var(--evo-text); text-decoration: none; }
+        .view-btn.active {
+            background: var(--evo-primary-light);
+            color: var(--evo-primary);
+            font-weight: 600;
+        }
+        .top-actions { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; flex-shrink: 0; }
+        .tag {
+            display: inline-flex; align-items: center;
+            height: 22px; padding: 0 8px;
+            border: 1px solid var(--evo-border);
+            border-radius: var(--radius);
+            background: var(--evo-surface-alt);
+            color: var(--evo-text-secondary);
+            font-size: var(--font-xxs);
+            white-space: nowrap;
+        }
+
+        /* ---------------------------------------------------------------------
+           Layout scaffolding: header (flex child) + #layout fills the rest.
+           Replaces the fragile `height: calc(100% - 37px)` magic number.
+           --------------------------------------------------------------------- */
+        #layout {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* ---------------------------------------------------------------------
+           Left sidebar
+           --------------------------------------------------------------------- */
+        #sidebar {
+            width: var(--sidebar-w);
+            min-width: 170px;
+            max-width: 500px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-color: var(--evo-surface-alt);
+            border-right: 1px solid var(--evo-border);
+        }
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2);
+            padding: 7px 10px;
+            flex-shrink: 0;
+            background-color: var(--evo-surface);
+            border-bottom: 1px solid var(--evo-border);
+        }
+        .sidebar-title {
+            font-size: var(--font-xs);
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: var(--evo-text-secondary);
+        }
+        .sidebar-actions { display: flex; gap: 4px; }
+
+        #session-list {
+            flex: 1 1 auto;
+            min-height: 60px;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        .session-item {
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--evo-border);
+            cursor: pointer;
+        }
+        .session-item:hover { background-color: var(--evo-surface-hover); }
+        .session-item.active {
+            background-color: var(--evo-surface-selected);
+            box-shadow: inset 3px 0 0 var(--evo-primary);
+        }
+        .session-name {
+            display: block;
+            font-weight: 600;
+            font-size: var(--font-sm);
+            margin-bottom: 2px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .session-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--font-xs);
+            color: var(--evo-text-secondary);
+        }
+        .session-status {
+            font-size: var(--font-xxs);
+            padding: 0 6px;
+            border: 1px solid var(--evo-border-dark);
+            border-radius: var(--radius);
+            color: var(--evo-text-secondary);
+            background: var(--evo-surface);
+            white-space: nowrap;
+        }
+        .status-training {
+            color: var(--evo-warning);
+            border-color: var(--evo-warning);
+            background: var(--evo-warning-light);
+        }
+
+        /* --- Node palette -------------------------------------------------- */
+        #node-palette {
+            flex-shrink: 0;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--evo-border);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .palette-group { display: flex; flex-direction: column; gap: 6px; }
+        .palette-group-title {
+            font-size: var(--font-xxs);
+            font-weight: 600;
+            color: var(--evo-text-muted);
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            border-bottom: 1px solid var(--evo-border);
+            padding-bottom: 3px;
+        }
+        .palette-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+            gap: 5px;
+        }
+        .palette-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 34px;
+            background: var(--evo-surface);
+            border: 1px solid var(--evo-border);
+            border-radius: var(--radius);
+            cursor: grab;
+            font-size: 15px;
+            transition: border-color .15s;
+        }
+        .palette-item:hover {
+            border-color: var(--evo-primary);
+            background: var(--evo-primary-light);
+        }
+        .palette-item:active { cursor: grabbing; }
+
+        /* --- Forge mode tab strip (all Forge navigation destinations) ------ */
+        #interactive-demos-palette.tab-strip {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            border-bottom: 1px solid var(--evo-border);
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        .tab-strip-label {
+            font-size: var(--font-xxs);
+            font-weight: 600;
+            letter-spacing: .8px;
+            color: var(--evo-text-muted);
+            margin-right: 4px;
+            white-space: nowrap;
+        }
+        .tab-btn {
+            height: var(--ctrl-h-sm);
+            padding: 0 10px;
+            flex-shrink: 0;
+            border: 1px solid var(--evo-border);
+            border-radius: var(--radius);
+            background: var(--evo-surface);
+            color: var(--evo-text-secondary);
+            font-family: inherit;
+            font-size: var(--font-xs);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .tab-btn:hover { border-color: var(--evo-primary); color: var(--evo-primary); }
+        .tab-btn.active {
+            background: var(--evo-primary-light);
+            border-color: var(--evo-primary);
+            color: var(--evo-primary);
+            font-weight: 600;
+        }
+
+        /* --- Draggable sashes (was missing in the SWT file:// context) ----- */
+        .evo-sash {
+            flex-shrink: 0;
+            background-color: var(--evo-border);
+            position: relative;
+            z-index: var(--z-sash);
+            user-select: none;
+            -webkit-user-select: none;
+            transition: background-color .15s;
+        }
+        .evo-sash:hover, .evo-sash.active { background-color: var(--evo-primary); }
+        .evo-sash-v { width: 5px; cursor: col-resize; }
+        .evo-sash-v::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 1px;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 18px;
+            border-left: 1px solid var(--evo-border-dark);
+            border-right: 1px solid var(--evo-border-dark);
+        }
+        .evo-sash-v:hover::after, .evo-sash-v.active::after {
+            border-color: var(--evo-text-inverse);
+        }
+
+        /* ---------------------------------------------------------------------
+           Main content column
+           --------------------------------------------------------------------- */
+        #main-content {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- Session toolbar ------------------------------------------------ */
+        #top-toolbar.toolbar {
+            height: var(--toolbar-h);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            padding: 0 10px;
+            background-color: var(--evo-surface);
+            border-bottom: 1px solid var(--evo-border);
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            flex-shrink: 0;
+        }
+        .toolbar-separator {
+            width: 1px;
+            height: 22px;
+            flex-shrink: 0;
+            background: var(--evo-border-dark);
+        }
+        .toolbar-spacer { flex: 1 1 auto; min-width: 6px; }
+        .toolbar-label {
+            font-size: var(--font-xxs);
+            font-weight: 600;
+            letter-spacing: .6px;
+            color: var(--evo-text-muted);
+            white-space: nowrap;
+        }
+        #session-select-combo {
+            height: var(--ctrl-h);
+            min-width: 150px;
+            max-width: 240px;
+            font-weight: 600;
+            color: var(--evo-primary);
+            background: var(--evo-surface);
+            border: 1px solid var(--evo-border-dark);
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: var(--font-sm);
+            padding: 0 8px;
+        }
+        .breadcrumbs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 26px;
+            padding: 0 10px;
+            font-size: var(--font-sm);
+            color: var(--evo-text-secondary);
+            background: var(--evo-surface-alt);
+            border: 1px solid var(--evo-border);
+            border-radius: var(--radius);
+            white-space: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+            max-width: 420px;
+        }
+        .breadcrumb-item {
+            cursor: pointer;
+            color: var(--evo-text);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+        .breadcrumb-item:hover { color: var(--evo-primary); text-decoration: underline; }
+        .breadcrumb-item.active { color: var(--evo-primary); font-weight: 700; }
+        .breadcrumb-separator { color: var(--evo-text-muted); font-size: 11px; }
+
+        /* --- Status badge ---------------------------------------------------- */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            height: 22px;
+            padding: 0 8px;
+            font-size: var(--font-xxs);
+            font-weight: 600;
+            letter-spacing: .4px;
+            border: 1px solid var(--evo-border-dark);
+            border-radius: var(--radius);
+            background: var(--evo-surface-alt);
+            color: var(--evo-text-secondary);
+            white-space: nowrap;
+        }
+
+        /* ---------------------------------------------------------------------
+           Buttons — single consistent system (square-cornered, fixed heights)
+           --------------------------------------------------------------------- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            height: var(--ctrl-h);
+            min-width: 72px;
+            padding: 0 12px;
+            flex-shrink: 0;
+            background: var(--evo-surface);
+            color: var(--evo-text);
+            border: 1px solid var(--evo-border-dark);
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: var(--font-sm);
+            font-weight: 500;
+            line-height: 1;
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+        .btn:hover:not(:disabled) {
+            border-color: var(--evo-primary);
+            color: var(--evo-primary);
+            background: var(--evo-surface-hover);
+            text-decoration: none;
+        }
+        .btn:active:not(:disabled) { background: var(--evo-surface-selected); }
+        .btn:focus-visible { outline: 2px solid var(--evo-primary); outline-offset: 1px; }
+        .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+        .btn-primary { background: var(--evo-primary); border-color: var(--evo-primary); color: var(--evo-text-inverse); }
+        .btn-primary:hover:not(:disabled) {
+            background: var(--evo-primary-hover);
+            border-color: var(--evo-primary-hover);
+            color: var(--evo-text-inverse);
+        }
+        .btn-danger { border-color: var(--evo-danger); color: var(--evo-danger); }
+        .btn-danger:hover:not(:disabled) { background: var(--evo-danger-light); color: var(--evo-danger); border-color: var(--evo-danger); }
+
+        .btn-sm {
+            height: var(--ctrl-h-sm);
+            min-width: 60px;
+            padding: 0 10px;
+            font-size: var(--font-xs);
+        }
+        .btn-lg { height: var(--ctrl-h-lg); min-width: 88px; padding: 0 16px; }
+        .btn-icon {
+            width: var(--ctrl-h);
+            min-width: var(--ctrl-h);
+            padding: 0;
+        }
+        .btn-icon.btn-sm {
+            width: var(--ctrl-h-sm);
+            min-width: var(--ctrl-h-sm);
+        }
+        .btn-block { width: 100%; }
+
+        /* Button rows (action groups): predictable wrapping, no compression. */
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .btn-row > .btn { flex: 1 1 auto; min-width: 0; }
+
+        /* ---------------------------------------------------------------------
+           Inputs & selects — consistent heights and typography
+           --------------------------------------------------------------------- */
+        input[type="text"],
+        input[type="number"],
+        input[type="search"],
+        input[type="password"],
+        select {
+            height: var(--ctrl-h);
+            background-color: var(--evo-surface);
+            border: 1px solid var(--evo-border-dark);
+            border-radius: var(--radius);
+            color: var(--evo-text);
+            padding: 0 8px;
+            font-family: inherit;
+            font-size: var(--font-sm);
+            outline: none;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, input[type="search"]:focus,
+        input[type="password"]:focus, select:focus {
+            border-color: var(--evo-primary);
+            outline: 1px solid var(--evo-primary-light);
+        }
+        input:disabled, select:disabled { opacity: .5; cursor: not-allowed; }
+        select option { background-color: var(--evo-surface); color: var(--evo-text); }
+        textarea {
+            width: 100%;
+            background-color: var(--evo-surface);
+            border: 1px solid var(--evo-border-dark);
+            border-radius: var(--radius);
+            color: var(--evo-text);
+            padding: 6px 8px;
+            font-family: var(--evo-font-mono);
+            font-size: var(--font-sm);
+            outline: none;
+            resize: vertical;
+        }
+        textarea:focus { border-color: var(--evo-primary); outline: 1px solid var(--evo-primary-light); }
+        input[readonly], input.readonly {
+            background: var(--evo-surface-alt);
+            color: var(--evo-text-secondary);
+        }
+        input[type="checkbox"] { margin: 0; vertical-align: middle; }
+
+        .input-row { display: flex; gap: 6px; align-items: center; }
+        .input-row input { flex: 1 1 auto; min-width: 0; }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 0;
+            font-size: var(--font-sm);
+            color: var(--evo-text);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* ---------------------------------------------------------------------
+           Panels — consistent headers, padding, dividers
+           --------------------------------------------------------------------- */
+        .panel {
+            position: relative;
+            padding: var(--space-3) 14px;
+            border-bottom: 1px solid var(--evo-border);
+        }
+        .panel:last-child { border-bottom: none; }
+        .panel-grow { flex: 1 1 auto; }
+        .panel > h3 {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-2);
+            margin: 0 0 var(--space-3) 0;
+            font-size: var(--font-xs);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: var(--evo-text-secondary);
+        }
+        .panel-actions { display: flex; gap: 4px; align-items: center; }
+        .panel-action-btn {
+            width: 22px;
+            height: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: 1px solid var(--evo-border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            padding: 0;
+            font-size: 11px;
+            line-height: 1;
+            color: var(--evo-text-secondary);
+        }
+        .panel-action-btn:hover {
+            background: var(--evo-surface-hover);
+            color: var(--evo-primary);
+            border-color: var(--evo-primary);
+        }
+        .panel.maximized {
+            position: fixed !important;
+            top: 10px !important;
+            left: 10px !important;
+            right: 10px !important;
+            bottom: 10px !important;
+            z-index: var(--z-panel-max) !important;
+            background: var(--evo-surface) !important;
+            border: 1px solid var(--evo-primary) !important;
+            overflow: auto !important;
+            padding: 16px !important;
+            width: auto !important;
+            max-width: none !important;
+            height: auto !important;
+            max-height: none !important;
+        }
+
+        .divider {
+            border: 0;
+            border-top: 1px solid var(--evo-border);
+            margin: var(--space-3) 0;
+        }
+
+        /* ---------------------------------------------------------------------
+           Forms
+           --------------------------------------------------------------------- */
+        .control-group { margin-bottom: var(--space-3); }
+        .control-group:last-child { margin-bottom: 0; }
+        .control-group > label {
+            display: block;
+            font-size: var(--font-xs);
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: var(--evo-text-secondary);
+        }
+        .control-group input, .control-group select { width: 100%; }
+        .control-group .check-row { cursor: pointer; }
+        .control-group .check-row input { width: auto; height: auto; }
+
+        /* ---------------------------------------------------------------------
+           Canvas workspace
+           --------------------------------------------------------------------- */
+        #canvas-container {
+            flex: 1 1 auto;
+            min-height: 0;
+            position: relative;
+            overflow: hidden;
+            background-color: var(--evo-surface);
+            background-image: radial-gradient(circle, var(--evo-border) 1px, transparent 1px);
+            background-size: 26px 26px;
+            background-position: 6px 6px;
+        }
+        #canvas { display: block; width: 100%; height: 100%; }
+
+        /* Graph elements */
+        .node circle { stroke: var(--evo-text); stroke-width: 2px; }
+        .node text { font-size: 11px; fill: var(--evo-text); pointer-events: none; }
+        .link { stroke: var(--evo-text-secondary); stroke-width: 2px; fill: none; marker-end: url(#arrowhead); }
+
+        .node-NEURON circle { fill: #ce9178; }
+        .node-LAYER circle { fill: #4fc1ff; }
+        .node-ATTENTION circle { fill: #c586c0; }
+        .node-TRANSFORMER circle { fill: #b5cea8; }
+        .node-CUSTOM circle { fill: #858585; }
+        .node-TEXT text { font-size: 14px; font-weight: bold; fill: var(--evo-text-secondary); }
+        .node-TEXT circle { display: none; }
+        .node-SHAPE rect { stroke: var(--evo-text-secondary); stroke-dasharray: 4, 4; fill: none; }
+        .node-DIRECTION path { fill: var(--evo-text-secondary); }
+
+        #palette-context-menu {
+            position: absolute;
+            display: none;
+            background: var(--evo-surface);
+            border: 1px solid var(--evo-border-dark);
+            box-shadow: var(--evo-shadow-md);
+            z-index: var(--z-overlay);
+            font-size: var(--font-sm);
+            min-width: 220px;
+        }
+        .menu-item { padding: 6px 12px; cursor: pointer; }
+        .menu-item:hover { background: var(--evo-surface-hover); }
+
+        #json-fallback {
+            display: none;
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            width: 100%; height: 100%;
+            background: var(--evo-surface);
+            color: var(--evo-text);
+            font-family: var(--evo-font-mono);
+            font-size: var(--font-sm);
+            padding: 12px;
+            border: none;
+            resize: none;
+            z-index: var(--z-overlay);
+        }
+
+        /* ---------------------------------------------------------------------
+           Visualization workspace
+           --------------------------------------------------------------------- */
+        #viz-workspace {
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-2);
+            padding: 10px 12px;
+            border-top: 1px solid var(--evo-border);
+            background: var(--evo-surface-alt);
+        }
+        #viz-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--space-3);
+            flex-wrap: wrap;
+        }
+        .viz-header-left { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+        .viz-title {
+            font-size: var(--font-xs);
+            font-weight: 600;
+            letter-spacing: .6px;
+            color: var(--evo-text-secondary);
+            white-space: nowrap;
+        }
+        #viz-selector {
+            height: var(--ctrl-h);
+            min-width: 180px;
+            max-width: 260px;
+            background: var(--evo-surface);
+            color: var(--evo-text);
+            border: 1px solid var(--evo-border-dark);
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: var(--font-sm);
+            padding: 0 8px;
+        }
+        #viz-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        #viz-controls .viz-search-input {
+            height: var(--ctrl-h-sm);
+            width: 120px;
+            padding: 0 8px;
+            background: var(--evo-surface);
+            border: 1px solid var(--evo-border-dark);
+            border-radius: var(--radius);
+            color: var(--evo-text);
+            font-family: inherit;
+            font-size: var(--font-xs);
+            outline: none;
+        }
+        #viz-controls .viz-search-input:focus { border-color: var(--evo-primary); }
+        #viz-controls label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: var(--font-xs);
+            color: var(--evo-text-secondary);
+            white-space: nowrap;
+        }
+        #viz-container {
+            display: flex;
+            gap: var(--space-2);
+            height: 38vh;
+            min-height: 220px;
+            max-height: 460px;
+            position: relative;
+        }
+        #viz-container.expanded {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: auto;
+            height: auto;
+            min-height: 0;
+            max-height: none;
+            z-index: var(--z-viz-expand);
+            background: var(--evo-surface);
+            padding: 12px;
+        }
+        .viz-expand-btn {
+            position: absolute;
+            top: 8px;
+            right: 262px;
+            z-index: var(--z-overlay);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: var(--ctrl-h-sm);
+            padding: 0 10px;
+            background: var(--evo-surface);
+            border: 1px solid var(--evo-border-dark);
+            border-radius: var(--radius);
+            font-size: var(--font-xs);
+            font-weight: 600;
+            color: var(--evo-text);
+            cursor: pointer;
+            box-shadow: var(--evo-shadow-sm);
+        }
+        .viz-expand-btn:hover { border-color: var(--evo-primary); color: var(--evo-primary); }
+        #viz-area {
+            flex: 1 1 auto;
+            min-width: 0;
+            background: var(--evo-surface);
+            border: 1px solid var(--evo-border);
+            position: relative;
+            overflow: auto;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #viz-area > * { max-width: 100%; }
+        #viz-details {
+            width: 250px;
+            min-width: 180px;
+            flex-shrink: 0;
+            background: var(--evo-surface);
+            border: 1px solid var(--evo-border);
+            padding: 10px;
+            font-size: var(--font-sm);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        #viz-details h3 {
+            margin: 0 0 8px 0;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--evo-border);
+            font-size: var(--font-xs);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            color: var(--evo-text-secondary);
+        }
+        #viz-details h4 { margin: 0 0 6px 0; color: var(--evo-primary); font-size: var(--font-sm); }
+        .viz-card {
+            background: var(--evo-surface);
+            border: 1px solid var(--evo-primary);
+            border-radius: var(--radius);
+            padding: 10px;
+            margin-bottom: 6px;
+        }
+        .viz-card h4 { margin: 0 0 5px 0; color: var(--evo-primary); }
+
+        /* Shared interactive zoom/pan (EvoViz). */
+        .viz-pane { position: relative; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+        .viz-pane svg, .viz-pane canvas { transition: none; display: block; }
+        .viz-toolbar { position: absolute; top: 6px; right: 6px; display: flex; align-items: center; gap: 3px;
+            background: rgba(2,6,23,0.82); border: 1px solid #33415c; border-radius: 4px; padding: 2px 4px; z-index: 50; }
+        .viz-toolbar button { background: #1e293b; color: #cbd5e1; border: 1px solid #33415c; border-radius: 3px;
+            min-width: 24px; height: 20px; font-size: 12px; line-height: 1; cursor: pointer; padding: 0 5px; }
+        .viz-toolbar button:hover { background: #2a3b58; color: #fff; }
+        .viz-zoom-level { font-size: 11px; color: #8ea3c0; min-width: 40px; text-align: center; }
+
+        /* ---------------------------------------------------------------------
+           Right panels column
+           --------------------------------------------------------------------- */
+        #panels-container {
+            width: var(--panels-w);
+            min-width: 200px;
+            max-width: 600px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background-color: var(--evo-surface-alt);
+            border-left: 1px solid var(--evo-border);
+        }
+
+        /* ---------------------------------------------------------------------
+           Guided workflow / demo panels
+           --------------------------------------------------------------------- */
+        #workflow-panel {
+            background: var(--evo-info-light);
+            border: 1px solid var(--evo-info);
+            border-radius: var(--radius);
+            padding: 10px;
+            margin: 10px 12px 0 12px;
+        }
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: var(--font-sm);
+            margin: 6px 0;
+            color: var(--evo-text-muted);
+        }
+        .workflow-step.active { font-weight: 600; color: var(--evo-primary); }
+        .workflow-step.completed { color: var(--evo-success); }
+        .workflow-step.disabled { opacity: .5; }
+        .step-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1px solid currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            flex-shrink: 0;
+        }
+        .workflow-step.completed .step-icon:after { content: '✓'; }
+
+        #demo-panel {
+            background: var(--evo-warning-light);
+            border: 1px solid var(--evo-warning);
+            border-radius: var(--radius);
+            padding: 10px;
+            margin: 10px 12px 0 12px;
+        }
+        .demo-step { font-size: var(--font-sm); margin: 4px 0; color: var(--evo-text-secondary); }
+        .demo-step.active { font-weight: 600; color: var(--evo-primary); }
+        .demo-step.completed { text-decoration: line-through; color: var(--evo-success); }
+
+        .highlight-focus {
+            box-shadow: 0 0 10px 2px var(--evo-primary);
+            border: 1px solid var(--evo-primary) !important;
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        .guidance-content {
+            font-size: var(--font-sm);
+            color: var(--evo-text-secondary);
+            line-height: 1.5;
+        }
+        .guidance-content .guidance-step { padding: 4px 0; }
+        .guidance-content .guidance-step .step-dot {
+            display: inline-block;
+            width: 8px; height: 8px;
+            margin-right: 8px;
+            border-radius: 50%;
+            background: var(--evo-border-dark);
+        }
+        .guidance-content .guidance-step.current { color: var(--evo-text); font-weight: 600; }
+        .guidance-content .guidance-step.current .step-dot { background: var(--evo-primary); }
+        .guidance-content .guidance-step.done { color: var(--evo-success); }
+        .guidance-content .guidance-step.done .step-dot { background: var(--evo-success); }
+
+        /* ---------------------------------------------------------------------
+           Timeline / evolution / dataset
+           --------------------------------------------------------------------- */
+        .timeline-item {
+            padding: 8px 10px;
+            border-left: 2px solid var(--evo-primary);
+            margin-left: 10px;
+            position: relative;
+            cursor: pointer;
+            font-size: var(--font-sm);
+        }
+        .timeline-item:before {
+            content: '';
+            width: 10px; height: 10px;
+            background: var(--evo-primary);
+            border-radius: 50%;
+            position: absolute;
+            left: -6px; top: 13px;
+        }
+        .timeline-item:hover { background: var(--evo-surface-hover); }
+        .timeline-item.active { background: var(--evo-primary-light); font-weight: 600; }
+
+        .diff-added { color: var(--evo-success); }
+        .diff-removed { color: var(--evo-danger); }
+
+        .sample-nav { display: flex; gap: 5px; margin-bottom: 10px; }
+        .data-block {
+            background: var(--evo-surface-alt);
+            color: var(--evo-text);
+            border: 1px solid var(--evo-border);
+            border-radius: var(--radius);
+            padding: 10px;
+            font-family: var(--evo-font-mono);
+            font-size: var(--font-sm);
+            margin-top: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .evo-stage-card {
+            width: 90px; padding: 10px;
+            border: 1px solid var(--evo-border-dark);
+            border-radius: var(--radius);
+            transition: all .4s cubic-bezier(.175, .885, .32, 1.275);
+            background: var(--evo-surface);
+            cursor: pointer;
+            font-size: var(--font-sm);
+        }
+        .evo-stage-card:hover { border-color: var(--evo-primary); background: var(--evo-primary-light); }
+        .evo-stage-card.active {
+            border-color: var(--evo-primary);
+            background: var(--evo-primary-light);
+            box-shadow: 0 0 15px rgba(47,107,216,0.4);
+            transform: scale(1.1);
+            z-index: 10;
+        }
+        .evo-stage-card.completed { border-color: var(--evo-success); background: var(--evo-success-light); }
+        .evo-stage-card.completed div { color: var(--evo-success) !important; }
+        .evo-stage-arrow { align-self: center; color: var(--evo-text-muted); font-weight: bold; }
+
+        .progress-glow {
+            position: absolute; top: 0; right: 0; bottom: 0; width: 30px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: slide-glow 1.5s infinite;
+        }
+        @keyframes slide-glow {
+            from { transform: translateX(-500px); }
+            to { transform: translateX(500px); }
+        }
+
+        /* ---------------------------------------------------------------------
+           Training progress, metrics, log console
+           --------------------------------------------------------------------- */
+        .progress-track {
+            height: 10px;
+            background: var(--evo-surface-hover);
+            border: 1px solid var(--evo-border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--evo-primary);
+            transition: width .3s;
+        }
+        .progress-text {
+            font-size: var(--font-xs);
+            text-align: right;
+            margin-top: 2px;
+            color: var(--evo-text-secondary);
+        }
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 0;
+            font-size: var(--font-sm);
+        }
+        .log-view {
+            height: 150px;
+            background: var(--evo-surface);
+            color: var(--evo-text);
+            font-family: var(--evo-font-mono);
+            font-size: var(--font-xs);
+            padding: 6px 8px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            border: 1px solid var(--evo-border);
+            border-radius: var(--radius);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .test-result {
+            font-size: var(--font-xs);
+            margin-top: 8px;
+            color: var(--evo-text-secondary);
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        /* ---------------------------------------------------------------------
+           Demo animations
+           --------------------------------------------------------------------- */
+        @keyframes march { to { stroke-dashoffset: -20; } }
+        @keyframes pulse-glow {
+            0% { filter: drop-shadow(0 0 2px var(--evo-primary)); }
+            50% { filter: drop-shadow(0 0 8px var(--evo-primary)); }
+            100% { filter: drop-shadow(0 0 2px var(--evo-primary)); }
+        }
+        .link.animating {
+            stroke: var(--evo-primary);
+            stroke-dasharray: 5, 5;
+            animation: march .5s linear infinite, pulse-glow 2s ease-in-out infinite;
+            stroke-width: 3px;
+        }
+
+        /* ---------------------------------------------------------------------
+           Data tables
+           --------------------------------------------------------------------- */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--font-sm);
+            margin-top: 5px;
+            background: var(--evo-surface);
+        }
+        .data-table th, .data-table td {
+            border: 1px solid var(--evo-border);
+            padding: 6px 10px;
+            text-align: left;
+            vertical-align: top;
+            max-width: 300px;
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
+        }
+        .data-table th {
+            background: var(--evo-surface-alt);
+            color: var(--evo-primary);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+        .data-table tr:nth-child(even) { background: var(--evo-surface-alt); }
+        .data-table tr:hover { background: var(--evo-primary-light); }
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--space-2);
+            margin-bottom: 8px;
+        }
+
+        /* ---------------------------------------------------------------------
+           Process console
+           --------------------------------------------------------------------- */
+        .process-log-box {
+            height: 220px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 10px;
+            overflow-y: auto;
+            font-family: var(--evo-font-mono);
+            font-size: var(--font-sm);
+            border-radius: var(--radius);
+            margin-top: 8px;
+            user-select: text;
+            white-space: pre-wrap;
+            border: 1px solid #333;
+        }
+
+        /* ---------------------------------------------------------------------
+           Modals
+           --------------------------------------------------------------------- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: var(--z-modal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-container {
+            background: var(--evo-surface);
+            border: 1px solid var(--evo-border-dark);
+            border-radius: var(--radius);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            width: 85%;
+            max-width: 950px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: modalSlideDown .2s ease-out;
+        }
+        @keyframes modalSlideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-header {
+            padding: 10px 16px;
+            background: var(--evo-surface-alt);
+            border-bottom: 1px solid var(--evo-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--space-2);
+        }
+        .modal-header h3 {
+            margin: 0;
+            font-size: 13px;
+            color: var(--evo-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .modal-body {
+            padding: 16px;
+            overflow-y: auto;
+            flex-grow: 1;
+            font-size: var(--font-sm);
+            user-select: text;
+        }
+        .modal-footer {
+            padding: 8px 16px;
+            background: var(--evo-surface-alt);
+            border-top: 1px solid var(--evo-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        /* ---------------------------------------------------------------------
+           Native guidance tooltip (data-guidance)
+           --------------------------------------------------------------------- */
+        .evo-tooltip {
+            position: fixed;
+            z-index: var(--z-tooltip);
+            max-width: 340px;
+            padding: 6px 9px;
+            background: var(--evo-surface);
+            color: var(--evo-text);
+            border: 1px solid var(--evo-border-dark);
+            border-radius: var(--radius);
+            box-shadow: var(--evo-shadow-md);
+            font-size: var(--font-xs);
+            line-height: 1.4;
+            pointer-events: none;
+        }
+
+        /* ---------------------------------------------------------------------
+           Responsive adjustments
+           --------------------------------------------------------------------- */
+        @media (max-width: 1080px) {
+            #panels-container { width: 270px; }
+            .brand-name { display: none; }
+        }
+        @media (max-width: 860px) {
+            #sidebar { width: 210px; }
+            #viz-details { width: 200px; }
+        }
+
+    </style>
+    <script src="auth-integration.js"></script>
+    <script src="forge-viz/viz-interact.js"></script>
+    <script src="forge-viz/viz-self-evo.js"></script>
+</head>
+<body>
+    <header id="evo-global-nav" class="topbar">
+        <div class="brand">
+            <span class="brand-mark"></span>
+            <span class="brand-name">EVOLUTION AI PLATFORM</span>
+            <span class="brand-sub">forge</span>
+        </div>
+        <nav class="views" id="nav">
+            <a class="view-btn" href="/experimental/chat">Chat</a>
+            <a class="view-btn" href="/experimental/architecture">Architecture</a>
+            <a class="view-btn active" href="/experimental/forge">Forge Lab</a>
+            <a class="view-btn" href="/mcp">MCP Tools</a>
+            <a class="view-btn" href="/develop">Develop</a>
+            <a class="view-btn" href="/mutation">Mutation</a>
+            <a class="view-btn" href="/admin">Admin</a>
+        </nav>
+        <div class="top-actions">
+            <span class="tag" id="global-session-badge">Session: Active</span>
+            <a class="btn btn-sm" href="/server/status">Analytics</a>
+        </div>
+    </header>
+
+    <div id="layout">
+        <!-- ================= LEFT SIDEBAR ================= -->
+        <div id="sidebar">
+            <div class="sidebar-header">
+                <span class="sidebar-title">SESSIONS</span>
+                <div class="sidebar-actions">
+                    <button class="btn btn-icon btn-sm" onclick="showDemoDialog()" title="Load Demo Template" data-guidance="Load a pre-configured architecture template (Neuron, MLP, CNN, or Transformer) to start quickly.">🎁</button>
+                    <button class="btn btn-sm btn-primary" onclick="createNewSession()" data-guidance="Create a new blank Forge session for custom model architecture development.">NEW</button>
+                </div>
+            </div>
+
+            <div id="node-palette" data-guidance="Drag components onto the canvas to design your AI model architecture. Connect nodes to define data flow." oncontextmenu="showPaletteMenu(event)">
+                <div class="palette-group">
+                    <div class="palette-group-title">Computational Units</div>
+                    <div class="palette-items">
+                        <div class="palette-item" draggable="true" ondragstart="onNodeDrag(event, 'NEURON')" title="Neuron" data-guidance="Basic computational unit.">🧠</div>
+                        <div class="palette-item" draggable="true" ondragstart="onNodeDrag(event, 'MLP')" title="MLP" data-guidance="Multi-Layer Perceptron block.">📊</div>
+                        <div class="palette-item" draggable="true" ondragstart="onNodeDrag(event, 'CNN')" title="CNN" data-guidance="Convolutional block.">👁️</div>
+                        <div class="palette-item" draggable="true" ondragstart="onNodeDrag(event, 'TRANSFORMER')" title="Transformer" data-guidance="Transformer/Attention block.">⚡</div>
+                        <div class="palette-item" draggable="true" ondragstart="onNodeDrag(event, 'LLM')" title="LLM" data-guidance="Full LLM stack.">🤖</div>
+                        <div class="palette-item" draggable="true" ondragstart="onNodeDrag(event, 'LLM_EVO')" title="LLM-EVO" data-guidance="Complete educational LLM framework from scratch.">🧬</div>
+                        <div class="palette-item" draggable="true" ondragstart="onNodeDrag(event, 'SELF_EVO')" title="Self-Evo Forging" data-guidance="Automated project-specific LLM creation.">🧪</div>
+                    </div>
+                </div>
+
+                <div class="palette-group">
+                    <div class="palette-group-title">Connections &amp; Flow</div>
+                    <div class="palette-items">
+                        <div class="palette-item" draggable="true" ondragstart="onNodeDrag(event, 'CONNECTION')" title="Weighted Connection">🔗</div>
+                        <div class="palette-item" draggable="true" ondragstart="onNodeDrag(event, 'RESIDUAL')" title="Residual Link">🔄</div>
+                        <div class="palette-item" draggable="true" ondragstart="onNodeDrag(event, 'DIRECTION')" title="Flow Direction">➡️</div>
+                    </div>
+                </div>
+
+                <div class="palette-group">
+                    <div class="palette-group-title">Annotations</div>
+                    <div class="palette-items">
+                        <div class="palette-item" draggable="true" ondragstart="onNodeDrag(event, 'TEXT')" title="Label">📝</div>
+                        <div class="palette-item" draggable="true" ondragstart="onNodeDrag(event, 'SHAPE')" title="Boundary">🔲</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="interactive-demos-palette" class="tab-strip">
+                <span class="tab-strip-label">FORGE MODES</span>
+                <button class="tab-btn" data-demo-type="NEURON" onclick="setInteractiveDemo('NEURON')">Neuron</button>
+                <button class="tab-btn" data-demo-type="MLP" onclick="setInteractiveDemo('MLP')">MLP</button>
+                <button class="tab-btn" data-demo-type="CNN" onclick="setInteractiveDemo('CNN')">CNN</button>
+                <button class="tab-btn" data-demo-type="TRANSFORMER" onclick="setInteractiveDemo('TRANSFORMER')">Transformer</button>
+                <button class="tab-btn" data-demo-type="LLM" onclick="setInteractiveDemo('LLM')">LLM</button>
+                <button class="tab-btn" data-demo-type="LLM_EVO" onclick="setInteractiveDemo('LLM_EVO')">LLM-EVO</button>
+                <button class="tab-btn" data-demo-type="SELF_EVO" onclick="setInteractiveDemo('SELF_EVO')">Self-Evo</button>
+            </div>
+
+            <div id="session-list">
+                <!-- Sessions populated here -->
+            </div>
+
+            <div class="panel" id="snapshot-panel">
+                <h3>Genome Milestones</h3>
+                <div id="snapshot-list" class="session-info">No snapshots created</div>
+                <button class="btn btn-sm btn-block" id="snapshot-btn" style="margin-top: 10px;" onclick="createSessionSnapshot()" data-guidance="Capture a frozen milestone of your current model's genome for versioning and evolution tracking.">SNAPSHOT</button>
+            </div>
+        </div>
+
+        <div class="evo-sash evo-sash-v" id="sidebar-sash"></div>
+
+        <!-- ================= MAIN WORKSPACE ================= -->
+        <div id="main-content">
+            <div id="top-toolbar" class="toolbar">
+                <div class="toolbar-group">
+                    <span class="toolbar-label">SESSION</span>
+                    <select id="session-select-combo" onchange="selectSession(this.value)">
+                        <option value="">No Session Selected</option>
+                    </select>
+                    <button class="btn btn-sm btn-primary" onclick="createNewSession()" title="Create New Session">+ New</button>
+                </div>
+                <span class="toolbar-separator"></span>
+                <div id="session-status-indicator" class="toolbar-group">
+                    <span id="lifecycle-badge" class="status-badge">OFFLINE</span>
+                    <div id="breadcrumbs" class="breadcrumbs"></div>
+                </div>
+                <div class="toolbar-spacer"></div>
+                <div class="toolbar-group">
+                    <button class="btn btn-sm" id="json-editor-btn" onclick="toggleJsonEditor()" data-guidance="Switch to manual JSON editing mode for direct structural modifications.">JSON Editor</button>
+                    <button class="btn btn-sm" id="save-all-btn" onclick="saveAllSessions()" title="Persist all sessions to disk" data-guidance="Save all open Forge sessions and their current states to the permanent repository.">💾 Save All</button>
+                    <button class="btn btn-sm" id="clone-btn" onclick="cloneActiveSession()" data-guidance="Duplicate the current session to experiment with architectural variations without affecting the original.">Clone</button>
+                    <button class="btn btn-sm" id="save-arch-btn" onclick="saveActiveModel()" data-guidance="Commit the current graph architecture to the session model state.">Save Architecture</button>
+                    <button class="btn btn-sm btn-danger" id="delete-btn" onclick="deleteActiveSession()" data-guidance="Permanently remove this session and all its associated data.">Delete</button>
+                </div>
+            </div>
+
+            <div id="canvas-container">
+                <svg id="canvas">
+                    <defs>
+                        <marker id="arrowhead" viewBox="-0 -5 10 10" refX="20" refY="0" orient="auto" markerWidth="6" markerHeight="6" xoverflow="visible">
+                            <path d="M 0,-5 L 10 ,0 L 0,5" fill="#555" style="stroke: none;"></path>
+                        </marker>
+                    </defs>
+                </svg>
+
+                <div id="palette-context-menu">
+                    <div style="padding: 5px 12px; font-weight: bold; font-size: 12px; border-bottom: 1px solid var(--evo-border); color: var(--evo-text-secondary);">DEMO TEMPLATES</div>
+                    <div class="menu-item" onclick="loadTemplate('SEED')">🌱 Load Seed Model</div>
+                    <div class="menu-item" onclick="loadTemplate('NEURON')">🎁 Load Neuron Demo</div>
+                    <div class="menu-item" onclick="loadTemplate('MLP')">🎁 Load MLP Demo</div>
+                    <div class="menu-item" onclick="loadTemplate('CNN')">🎁 Load CNN Demo</div>
+                    <div class="menu-item" onclick="loadTemplate('TRANSFORMER')">🎁 Load Transformer Demo</div>
+                    <div class="menu-item" onclick="loadTemplate('LLM')">🎁 Load LLM Demo</div>
+                    <div class="menu-item" onclick="loadTemplate('SELF_EVO')">🎁 Load Self-Evo Demo</div>
+                </div>
+
+                <textarea id="json-fallback"></textarea>
+            </div>
+
+            <!-- VISUALIZATION WORKSPACE -->
+            <div id="viz-workspace">
+                <div id="viz-header">
+                    <div class="viz-header-left">
+                        <span class="viz-title">VISUALIZATION</span>
+                        <select id="viz-selector" onchange="onVizChange()" data-guidance="Switch between different visualization modes to monitor architecture, data, training metrics, or evolutionary history.">
+                            <option value="ARCHITECTURE">Architecture Graph</option>
+                            <option value="SELF_EVO">Self-Evo Forging</option>
+                            <option value="DATASET">Dataset Explorer</option>
+                            <option value="TRAINING">Training Monitor</option>
+                            <option value="EVOLUTION">Evolution Timeline</option>
+                            <option value="WALKTHROUGH">Study Walkthrough</option>
+                            <option value="INTERACTIVE_NEURON">Interactive Neuron</option>
+                            <option value="INTERACTIVE_MLP">Interactive MLP</option>
+                            <option value="INTERACTIVE_CNN">Interactive CNN</option>
+                            <option value="INTERACTIVE_TRANSFORMER">Interactive Transformer</option>
+                            <option value="INTERACTIVE_LLM">Interactive LLM</option>
+                            <option value="INTERACTIVE_LLM_EVO">Interactive LLM-EVO</option>
+                            <option value="INTERACTIVE_SELF_EVO">Interactive Self-Evo</option>
+                        </select>
+                    </div>
+                    <div id="viz-controls">
+                        <!-- Contextual controls inserted here -->
+                    </div>
+                </div>
+
+                <div id="viz-container">
+                    <button id="viz-expand-btn" class="viz-expand-btn" onclick="toggleVizExpand()">
+                        <span>🗖</span> Expand
+                    </button>
+                    <div id="viz-area">
+                        <!-- Dynamic HTML visualization -->
+                    </div>
+                    <div id="viz-details">
+                        <h3>Details</h3>
+                        <div id="viz-details-content">
+                            Select an element to see details.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="evo-sash evo-sash-v" id="panel-resizer"></div>
+
+        <!-- ================= RIGHT PANELS ================= -->
+        <div id="panels-container">
+            <!-- WORKFLOW PANEL -->
+            <div id="workflow-panel" style="display:none">
+                <h3 style="font-size: 12px; margin: 0 0 10px 0;">🛠️ Forge Workflow</h3>
+                <div id="workflow-steps">
+                    <div class="workflow-step" id="w-arch"><div class="step-icon"></div> Architecture Generated</div>
+                    <div class="workflow-step" id="w-props"><div class="step-icon"></div> Review Properties</div>
+                    <div class="workflow-step" id="w-data"><div class="step-icon"></div> Select Dataset</div>
+                    <div class="workflow-step" id="w-train"><div class="step-icon"></div> Train Model</div>
+                    <div class="workflow-step" id="w-eval"><div class="step-icon"></div> Evaluate</div>
+                    <div class="workflow-step" id="w-export"><div class="step-icon"></div> Export Model</div>
+                </div>
+            </div>
+
+            <!-- DEMO PANEL -->
+            <div id="demo-panel" style="display:none">
+                <h3 style="font-size: 12px; margin: 0 0 10px 0;">🚀 E2E Demo Progress</h3>
+                <div id="demo-steps">
+                    <div class="demo-step" id="step-init">Initializing Architecture...</div>
+                    <div class="demo-step" id="step-data">Loading Training Data...</div>
+                    <div class="demo-step" id="step-train">Training Model...</div>
+                    <div class="demo-step" id="step-export">Exporting to Ollama...</div>
+                    <div class="demo-step" id="step-final">Finalizing &amp; Saving...</div>
+                </div>
+            </div>
+
+            <!-- GUIDANCE PANEL -->
+            <div class="panel" id="guidance-panel">
+                <h3>Recommended Next Steps</h3>
+                <div id="guidance-content" class="guidance-content">
+                    Select a session to begin.
+                </div>
+            </div>
+
+            <!-- CONFIGURATION PANEL (MODEL PROPERTIES) -->
+            <div class="panel" id="properties-panel">
+                <h3>Model Properties</h3>
+                <div id="dynamic-properties">
+                    <!-- Populated based on architecture -->
+                </div>
+                <div class="control-group">
+                    <label for="lr">Learning Rate</label>
+                    <input type="number" id="lr" step="0.0001" value="0.001" onchange="persistProperty('lr', this.value)">
+                </div>
+                <div class="control-group">
+                    <label for="batch">Batch Size</label>
+                    <input type="number" id="batch" value="32" onchange="persistProperty('batch', this.value)">
+                </div>
+                <div class="control-group">
+                    <label for="optimizer">Optimizer</label>
+                    <select id="optimizer" onchange="persistProperty('optimizer', this.value)">
+                        <option value="adam">Adam</option>
+                        <option value="sgd">SGD</option>
+                        <option value="rmsprop">RMSprop</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="epochs">Epochs</label>
+                    <input type="number" id="epochs" value="10" onchange="persistProperty('epochs', this.value)">
+                </div>
+                <button class="btn btn-sm btn-primary btn-block" style="margin-top: 10px;" onclick="confirmProperties()" id="confirm-props-btn">Confirm Properties</button>
+            </div>
+
+            <!-- TRAINING SOURCES & LLM ASSISTANCE PANEL -->
+            <div class="panel" id="sources-assistance-panel">
+                <h3>Training Data Collectors &amp; Sources</h3>
+                <div class="control-group">
+                    <label>Data Collectors Selection</label>
+                    <label class="check-row"><input type="checkbox" id="collector-project" checked onchange="persistUiState('collector_project', this.checked)"> Project Source Tree</label>
+                    <label class="check-row"><input type="checkbox" id="collector-disk" onchange="persistUiState('collector_disk', this.checked)"> External Disk Paths</label>
+                    <label class="check-row"><input type="checkbox" id="collector-pdf" checked onchange="persistUiState('collector_pdf', this.checked)"> PDF Documents</label>
+                    <label class="check-row"><input type="checkbox" id="collector-mcp" onchange="persistUiState('collector_mcp', this.checked)"> MCP Tools / Sources</label>
+                    <label class="check-row"><input type="checkbox" id="collector-internet" onchange="persistUiState('collector_internet', this.checked)"> Internet Technical Content</label>
+                </div>
+                <hr class="divider">
+                <div class="control-group">
+                    <label>Project Knowledge Sources</label>
+                    <label class="check-row"><input type="checkbox" id="source-markdown" checked onchange="persistUiState('source_markdown', this.checked)"> Markdown Documentation</label>
+                    <label class="check-row"><input type="checkbox" id="source-java" onchange="persistUiState('source_java', this.checked)"> Java Source Code</label>
+                    <label class="check-row"><input type="checkbox" id="source-xml" onchange="persistUiState('source_xml', this.checked)"> XML Specification</label>
+                    <label class="check-row"><input type="checkbox" id="source-json" onchange="persistUiState('source_json', this.checked)"> JSON Specification</label>
+                    <label class="check-row"><input type="checkbox" id="source-configuration" onchange="persistUiState('source_configuration', this.checked)"> Properties / OSGi Configuration</label>
+                    <label class="check-row"><input type="checkbox" id="source-external" onchange="persistUiState('source_external', this.checked)"> Curated External Web Sources</label>
+                </div>
+                <hr class="divider">
+                <div class="control-group">
+                    <label>Local LLM Data Assistance</label>
+                    <label class="check-row"><input type="checkbox" id="assistance-extraction" checked onchange="persistUiState('assistance_extraction', this.checked)"> Knowledge Fact Extraction</label>
+                    <label class="check-row"><input type="checkbox" id="assistance-qa" checked onchange="persistUiState('assistance_qa', this.checked)"> Verified QA Pair Generation</label>
+                    <label class="check-row"><input type="checkbox" id="assistance-quality" checked onchange="persistUiState('assistance_quality', this.checked)"> Dataset Quality Review Agent</label>
+                </div>
+            </div>
+
+            <!-- DATASET PANEL -->
+            <div class="panel" id="dataset-editor-panel">
+                <h3>Dataset Preparation &amp; Acquisition <div class="panel-actions"><button class="panel-action-btn" onclick="toggleMaximizePanel(this)" title="Maximize Panel">🗖</button></div></h3>
+                <div class="control-group">
+                    <label for="dataset-from-combo">FROM (Data Source Provider)</label>
+                    <select id="dataset-from-combo" onchange="onDatasetFromChange()">
+                        <option value="HUGGING_FACE">Hugging Face Hub</option>
+                        <option value="LOCAL">Local Directory / Filesystem</option>
+                        <option value="EVO_CODEBASE">EVO Codebase Git Repository</option>
+                        <option value="PROJECT">Project Source Code</option>
+                        <option value="SYNTHETIC">Synthetic Generator</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="dataset-what-combo">WHAT (Dataset Schema / Domain)</label>
+                    <select id="dataset-what-combo" onchange="onDatasetWhatChange()">
+                        <option value="TEXT">General Text Corpus (Unstructured)</option>
+                        <option value="INSTRUCTION">Instruction Tuning &amp; QA Pairs</option>
+                        <option value="CODE">Source Code &amp; Repositories</option>
+                        <option value="REASONING">Reasoning &amp; Step-by-Step Proofs</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="dataset-where-combo">WHERE (Predefined Preset / Target)</label>
+                    <select id="dataset-where-combo" onchange="onDatasetWhereChange()">
+                        <option value="wikitext">Salesforce/wikitext (Wikitext-2)</option>
+                        <option value="huggingFaceFW/fineWeb">huggingFaceFW/fineWeb (FineWeb-10B)</option>
+                        <option value="HuggingFaceH4/ultrachat_200k">HuggingFaceH4/ultrachat_200k (UltraChat)</option>
+                        <option value="bigcode/the-stack">bigcode/the-stack (Code Stack)</option>
+                        <option value="gsm8k">gsm8k (GSM8K Math Proofs)</option>
+                        <option value="CUSTOM">Custom / Manual Entry...</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="dataset-repo">Repository / Target Path (Editable Field)</label>
+                    <input type="text" id="dataset-repo" value="wikitext" placeholder="e.g. wikitext or path">
+                </div>
+                <div class="control-group">
+                    <label for="dataset-split">Split / Config</label>
+                    <input type="text" id="dataset-split" value="train">
+                </div>
+                <div class="control-group">
+                    <label for="dataset-max-samples">Max Samples Limit (0 = Unlimited)</label>
+                    <input type="number" id="dataset-max-samples" value="0" placeholder="0 = unlimited">
+                </div>
+                <div class="control-group">
+                    <label for="dataset-max-size-mb">Target Usable Data Size (MB)</label>
+                    <input type="number" id="dataset-max-size-mb" value="500" placeholder="e.g. 500">
+                </div>
+                <div class="control-group">
+                    <label for="dataset-output-dir">Destination Output Directory</label>
+                    <div class="input-row">
+                        <input type="text" id="dataset-output-dir" value="forge-input">
+                        <button class="btn btn-sm" onclick="browseDatasetOutputDir()">Browse</button>
+                    </div>
+                </div>
+                <div class="btn-row" style="margin-top: 8px;">
+                    <button class="btn btn-sm btn-primary" onclick="downloadDataset()">Download Dataset</button>
+                    <button class="btn btn-sm" onclick="previewDatasetSamples()">Preview</button>
+                    <button class="btn btn-sm" onclick="buildEvoDatasetArtifact()">Build .evodata</button>
+                </div>
+                <div class="control-group" style="margin-top: 10px;">
+                    <label for="dataset-selector">Active Dataset Artifact</label>
+                    <select id="dataset-selector" onchange="onDatasetSelect(this.value)">
+                        <option value="">Select...</option>
+                        <option value="mnist">MNIST (Digits)</option>
+                        <option value="cifar10">CIFAR-10</option>
+                        <option value="wiki">Wikipedia-Small</option>
+                        <option value="synthetic">Synthetic Generator</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- TRAINING PANEL -->
+            <div class="panel">
+                <h3>Training &amp; Execution</h3>
+                <div class="btn-row">
+                    <button id="train-btn" class="btn btn-primary" onclick="startTraining()" data-guidance="Initialize and start the training process for the current model architecture. Ensure a dataset is selected first.">START</button>
+                    <button id="pause-btn" class="btn" onclick="pauseTraining()" disabled data-guidance="Pause training after the current batch. A resumption checkpoint is saved so training can continue later.">PAUSE</button>
+                    <button id="resume-btn" class="btn" onclick="resumeTraining()" disabled data-guidance="Resume training from the last saved checkpoint.">RESUME</button>
+                    <button id="finish-btn" class="btn" onclick="finishTraining()" disabled data-guidance="Gracefully finish training at the current epoch/state and export all model files (.evo, GGUF, report).">FINISH</button>
+                    <button id="stop-btn" class="btn btn-danger" onclick="stopTraining()" disabled data-guidance="Request the backend to stop the current training run. The backend honors the request and reports its real final state.">STOP</button>
+                </div>
+                <button class="btn btn-sm btn-block" style="margin-top: 8px;" data-guidance="Trigger an evaluation run to measure the model's performance on the validation set." onclick="runEvaluation()">Evaluate Now</button>
+            </div>
+
+            <!-- EXPORT TARGETS PANEL -->
+            <div class="panel" id="targets-panel">
+                <h3>Export Targets &amp; Diagnostics</h3>
+                <div class="control-group">
+                    <label for="target-ollama-path">Default Ollama Models directory</label>
+                    <input type="text" id="target-ollama-path" class="readonly" readonly value="~/.ollama/models">
+                </div>
+                <div class="control-group">
+                    <label for="target-source-path">Workspace Source Models directory</label>
+                    <input type="text" id="target-source-path" class="readonly" readonly value="source/models">
+                </div>
+                <button class="btn btn-sm btn-primary btn-block" style="margin-top: 10px;" onclick="testLlmModel()" data-guidance="Run diagnostics and connection testing for the forged 'evo' model.">🧪 Test EVO Model</button>
+                <div id="llm-test-result" class="test-result"></div>
+            </div>
+
+            <!-- OBSERVABILITY PANEL -->
+            <div class="panel panel-grow">
+                <h3>Observability</h3>
+                <div id="training-progress-container" style="display:none; margin-bottom: 10px;">
+                    <div style="font-size: 11px; color: var(--evo-text-secondary); margin-bottom: 4px;">TRAINING PROGRESS</div>
+                    <div class="progress-track">
+                        <div id="training-progress-bar" class="progress-fill"></div>
+                    </div>
+                    <div id="training-progress-text" class="progress-text">0%</div>
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <div class="metric-row"><span>Loss:</span> <span id="metric-loss" style="color: var(--evo-primary);">--</span></div>
+                    <div class="metric-row"><span>Accuracy:</span> <span id="metric-acc" style="color: var(--evo-success);">--</span></div>
+                </div>
+                <div id="log-view" class="log-view">
+                    <div>[SYS] Forge UI ready.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="forge-viz/viz-architecture.js"></script>
+    <script src="forge-viz/viz-dataset.js"></script>
+    <script src="forge-viz/viz-training.js"></script>
+    <script src="forge-viz/viz-evolution.js"></script>
+    <script src="forge-viz/viz-walkthrough.js"></script>
+    <script src="forge-viz/viz-interactive-demos.js"></script>
+    <script>
+        function toggleVizExpand() {
+            const container = document.getElementById('viz-container');
+            const btn = document.getElementById('viz-expand-btn');
+            if (!container || !btn) return;
+            
+            const isExpanded = container.classList.toggle('expanded');
+            if (isExpanded) {
+                btn.innerHTML = '<span>🗗</span> Collapse';
+                btn.style.right = '285px';
+            } else {
+                btn.innerHTML = '<span>🗖</span> Expand';
+                btn.style.right = '275px';
+            }
+        }
+
+        let serverPort = 28080;
+
+        // Defense in depth: never parse a non-JSON response (e.g. an unrelated HTTP
+        // server occupying the EVO port and answering HTTP 200 with an HTML page) as
+        // JSON. Every raw res.json() call site now gets an actionable error instead
+        // of a cryptic SyntaxError.
+        (function guardJsonParsing() {
+            const nativeJson = Response.prototype.json;
+            Response.prototype.json = function() {
+                const ct = (this.headers.get('content-type') || '').toLowerCase();
+                if (!ct.includes('json')) {
+                    // Consume the body first so the browser does not cancel a still-
+                    // streaming response (which the server sees as a connection reset).
+                    return this.text().catch(() => '').then(() => {
+                        throw new Error(
+                            `non-JSON response from ${this.url} (HTTP ${this.status}, type '${ct || 'unknown'}') — ` +
+                            `a different application may be occupying the EVO server port (${serverPort})`);
+                    });
+                }
+                return nativeJson.call(this);
+            };
+        })();
+        let activeAiSession = "";
+        let aiSessionList = [];
+        let activeSessionId = null;
+        let sessions = [];
+        let model = { nodes: [], links: [] };
+        let isTraining = false;
+
+        // Canvas interaction state
+        let isPanning = false;
+        let panX = 0;
+        let panY = 0;
+        let startX, startY;
+        let draggedNode = null;
+
+        // Panel Resizing
+        let isResizing = false;
+
+        // Viz State
+        let currentViz = 'ARCHITECTURE';
+        let currentSampleIndex = 0;
+        let vizAutoRefresh = false;
+        let vizRefreshInterval = 5000;
+        let refreshTimer = null;
+
+        // Bridge to SWT
+        function log(msg) {
+            if (window.logFunction) logFunction(msg);
+            else console.log(msg);
+
+            const logView = document.getElementById('log-view');
+            const entry = document.createElement('div');
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+            logView.appendChild(entry);
+            logView.scrollTop = logView.scrollHeight;
+        }
+
+        window.initializeForge = function(port, activeAi, aiList) {
+            serverPort = port;
+            if (activeAi) activeAiSession = activeAi;
+            if (aiList && Array.isArray(aiList)) aiSessionList = aiList;
+
+            log(`Connecting to Forge Server on port ${port}... (AI Session: ${activeAiSession})`);
+
+            loadSessions();
+            updateButtonState();
+            initResizer();
+            loadTargets();
+        };
+
+        window.updateActiveSession = function(activeAi, aiList) {
+            // Detect an actual change of the authoritative AI Commander session. When
+            // it changes, the Forge page follows it; otherwise the user's current
+            // (possibly manual) selection is preserved across periodic refreshes.
+            const aiChanged = !!(activeAi && activeAi !== activeAiSession);
+            if (activeAi) {
+                activeAiSession = activeAi;
+            }
+            if (aiList && Array.isArray(aiList)) aiSessionList = aiList;
+            if (aiChanged) {
+                activeSessionId = activeAiSession;
+            }
+            loadSessions();
+        };
+
+        async function loadTargets() {
+            try {
+                const settings = await fetchBackendJson(getBaseUrl() + `/server/orchestrator/settings?runtime=SWT`);
+                if (settings.ollamaTargetDir) {
+                    document.getElementById('target-ollama-path').value = settings.ollamaTargetDir;
+                }
+                if (settings.workspaceTargetDir) {
+                    document.getElementById('target-source-path').value = settings.workspaceTargetDir;
+                }
+            } catch (e) {
+                logBackendError(`Error loading targets: ${e.message}`);
+            }
+        }
+
+        async function testLlmModel() {
+            const resultDiv = document.getElementById('llm-test-result');
+            resultDiv.innerHTML = "<i>Testing model connection and latency...</i>";
+            try {
+                const res = await fetch(getBaseUrl() + `/forge/llm/test?model=evo&runtime=SWT`, { method: 'POST' });
+                if (res.ok) {
+                    const report = await res.json();
+                    if (report.status === 'SUCCESS') {
+                        resultDiv.innerHTML = `
+                            <span style="color:var(--success); font-weight:bold;">✓ Test Passed</span><br/>
+                            <b>Ollama:</b> Online (${report.version})<br/>
+                            <b>Model 'evo':</b> Found<br/>
+                            <b>Response:</b> ${report.test_prompt_response}<br/>
+                            <b>Latency:</b> ${report.latency_ms}ms
+                        `;
+                    } else {
+                        resultDiv.innerHTML = `
+                            <span style="color:var(--error); font-weight:bold;">✗ Test Failed</span><br/>
+                            <b>Ollama Online:</b> ${report.ollama_online}<br/>
+                            <b>Model Found:</b> ${report.model_found}<br/>
+                            <b>Error:</b> ${report.error || 'Unknown error'}
+                        `;
+                    }
+                } else {
+                    resultDiv.innerHTML = `<span style="color:var(--error)">HTTP Error ${res.status}</span>`;
+                }
+            } catch (e) {
+                resultDiv.innerHTML = `<span style="color:var(--error)">Error: ${e.message}</span>`;
+            }
+        }
+
+        function initResizer() {
+            const resizer = document.getElementById('panel-resizer');
+            const container = document.getElementById('panels-container');
+
+            if (resizer && container) {
+                resizer.onmousedown = (e) => {
+                    isResizing = true;
+                    resizer.classList.add('active');
+                    document.body.style.cursor = 'col-resize';
+                    e.preventDefault();
+                };
+
+                window.addEventListener('mousemove', (e) => {
+                    if (!isResizing) return;
+                    const width = window.innerWidth - e.clientX;
+                    if (width >= 180 && width <= 600) {
+                        container.style.width = width + 'px';
+                    }
+                });
+
+                window.addEventListener('mouseup', () => {
+                    if (isResizing) {
+                        isResizing = false;
+                        resizer.classList.remove('active');
+                        document.body.style.cursor = 'default';
+                    }
+                });
+            }
+
+            // Left Sidebar Resizer
+            const sidebarSash = document.getElementById('sidebar-sash');
+            const sidebar = document.getElementById('sidebar');
+            const layout = document.getElementById('layout');
+            if (sidebarSash && sidebar && layout) {
+                let isDraggingSidebar = false;
+                sidebarSash.onmousedown = (e) => {
+                    isDraggingSidebar = true;
+                    sidebarSash.classList.add('active');
+                    document.body.style.cursor = 'col-resize';
+                    e.preventDefault();
+                };
+
+                window.addEventListener('mousemove', (e) => {
+                    if (!isDraggingSidebar) return;
+                    const rect = layout.getBoundingClientRect();
+                    let newWidth = e.clientX - rect.left;
+                    if (newWidth < 150) newWidth = 150;
+                    if (newWidth > 500) newWidth = 500;
+                    sidebar.style.width = newWidth + 'px';
+                });
+
+                window.addEventListener('mouseup', () => {
+                    if (isDraggingSidebar) {
+                        isDraggingSidebar = false;
+                        sidebarSash.classList.remove('active');
+                        document.body.style.cursor = 'default';
+                    }
+                });
+            }
+        }
+
+        function getBaseUrl() {
+            let base = '';
+            if (window.location.protocol === 'file:' || window.location.protocol.startsWith('bundle')) {
+                base = `http://localhost:${serverPort}`;
+            }
+            // Validate/normalize before any request: reject backslash-escaped schemes
+            // (e.g. "http\://…" from a Properties-style serialization) instead of letting
+            // fetch fail with an opaque error.
+            base = String(base || '').replace(/\\/g, '');
+            if (!/^https?:\/\/[^\s]+$/.test(base)) {
+                console.error('[FORGE] Invalid Forge API base URL: ' + base);
+                return '';
+            }
+            return base;
+        }
+
+        // Repeats an identical backend error at most once per 30s so periodic
+        // pollers cannot flood the log view / console while the backend is down.
+        let lastBackendError = '';
+        let lastBackendErrorAt = 0;
+        function logBackendError(msg) {
+            const now = Date.now();
+            if (msg === lastBackendError && now - lastBackendErrorAt < 30000) return;
+            lastBackendError = msg;
+            lastBackendErrorAt = now;
+            log(msg);
+        }
+
+        // Centralized backend request helper with actionable diagnostics. Returns
+        // parsed JSON; throws a clear Error when the backend is unreachable or the
+        // response is not JSON (e.g. another process occupying the EVO port and
+        // answering with an HTML page, which previously surfaced as cryptic
+        // exceptions such as "The string did not match the expected pattern.").
+        async function fetchBackendJson(url) {
+            let res;
+            try {
+                res = await fetch(url);
+            } catch (e) {
+                throw new Error(`backend unreachable at ${url} (${e.message || e}) — is the EVO server running?`);
+            }
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status} ${res.statusText} from ${url}`);
+            }
+            const contentType = res.headers.get('content-type') || '';
+            const text = await res.text();
+            if (!contentType.includes('json')) {
+                throw new Error(`non-JSON response from ${url} (status ${res.status}, type '${contentType}') — ` +
+                    `another process may be occupying the EVO server port (${serverPort})`);
+            }
+            const appIdentity = res.headers.get('x-evo-application');
+            if (appIdentity && appIdentity.toLowerCase() !== 'evolution') {
+                throw new Error(`unexpected backend identity '${appIdentity}' from ${url} — ` +
+                    `the EVO server port (${serverPort}) is served by a different application`);
+            }
+            try {
+                return JSON.parse(text);
+            } catch (e) {
+                throw new Error(`invalid JSON from ${url}: ${e.message}`);
+            }
+        }
+
+        let isAutoCreating = false;
+        async function loadSessions() {
+            const url = getBaseUrl() + `/forge/sessions?runtime=SWT`;
+            try {
+                const res = await fetch(url);
+                const contentType = res.headers.get("content-type") || "";
+                if (res.ok && contentType.includes("json")) {
+                    sessions = await res.json();
+                } else if (!res.ok) {
+                    console.warn(`[FORGE] HTTP error fetching sessions (${res.status} ${res.statusText}) from ${url}`);
+                }
+            } catch (e) {
+                log(`Error loading sessions from ${url}: ${e.message}`);
+            } finally {
+                if (activeAiSession) {
+                    let found = sessions.find(s => s.id === activeAiSession || s.name === activeAiSession);
+                    if (!found) {
+                        found = {
+                            id: activeAiSession,
+                            name: activeAiSession,
+                            modelType: 'SELF_EVO',
+                            status: 'IDLE',
+                            lifecycleState: 'CREATED'
+                        };
+                        sessions.unshift(found);
+                    }
+
+                    // Check live training metrics for AI Commander session
+                    try {
+                        const mRes = await fetch(getBaseUrl() + `/forge/session/${encodeURIComponent(activeAiSession)}/training/metrics?runtime=SWT`);
+                        if (mRes.ok) {
+                            const metrics = await mRes.json();
+                            if (metrics && (metrics.status === 'RUNNING' || metrics.status === 'TRAINING' || metrics.currentLoss > 0 || (metrics.history && metrics.history.length > 0))) {
+                                found.status = 'TRAINING';
+                                found.lifecycleState = 'TRAINING';
+                            }
+                        }
+                    } catch (me) {}
+                }
+
+                if (aiSessionList && aiSessionList.length > 0) {
+                    aiSessionList.forEach(item => {
+                        // Entries are {id, name} pairs: id = canonical global session UUID
+                        // (used by the REST API / telemetry), name = the human-readable chat
+                        // id shown in the AI Commander. Legacy plain-string entries are still
+                        // accepted.
+                        const sid = (item && typeof item === 'object') ? item.id : item;
+                        const sname = (item && typeof item === 'object') ? (item.name || item.id) : item;
+                        if (!sid) return;
+                        let found = sessions.find(s => s.id === sid || s.name === sid || s.name === sname);
+                        if (found) {
+                            // Upgrade a UUID-only synthesized entry to the human-readable name
+                            // so the Forge combo matches the AI Commander ("20261128-0757_task").
+                            if (sname && found.name === found.id) {
+                                found.name = sname;
+                            }
+                        } else {
+                            sessions.push({
+                                id: sid,
+                                name: sname,
+                                modelType: 'SELF_EVO',
+                                status: 'IDLE',
+                                lifecycleState: 'CREATED'
+                            });
+                        }
+                    });
+                }
+
+                renderSessionList();
+                renderTopCombo();
+
+                // Determine default active session (current AI Commander session or existing selected session takes priority)
+                let targetSession = activeSessionId;
+                let activeSessionObj = targetSession ? sessions.find(s => s.id === targetSession || s.name === targetSession) : null;
+                let activeAiSessionObj = activeAiSession ? sessions.find(s => s.id === activeAiSession || s.name === activeAiSession) : null;
+
+                if (activeAiSessionObj && (activeAiSessionObj.status === 'TRAINING' || activeAiSessionObj.lifecycleState === 'TRAINING')) {
+                    targetSession = activeAiSessionObj.id;
+                } else if (!targetSession || !activeSessionObj) {
+                    targetSession = activeAiSession || (sessions.length > 0 ? sessions[0].id : null);
+                }
+
+                if (targetSession) {
+                    if (targetSession !== activeSessionId) {
+                        selectSession(targetSession);
+                    } else {
+                        // Keep current view refreshed without resetting state
+                        renderTopCombo();
+                        renderSessionList();
+                        // Re-fetch the active visualization so configuration and
+                        // training-state changes (e.g. committed by the Forge
+                        // Settings dialog) are reflected without re-selecting
+                        // the session or manually pressing Refresh.
+                        refreshViz();
+                    }
+                } else if (!isAutoCreating) {
+                    autoCreateSession();
+                }
+
+                // Synchronize action buttons with the authoritative backend state.
+                updateLiveTrainingState();
+            }
+        }
+
+        function renderTopCombo() {
+            const combo = document.getElementById('session-select-combo');
+            if (!combo) return;
+            combo.innerHTML = '';
+
+            if (sessions.length === 0) {
+                combo.innerHTML = '<option value="">No Sessions Available</option>';
+                return;
+            }
+
+            sessions.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `${s.name} (${s.modelType})`;
+                if (s.id === activeSessionId) opt.selected = true;
+                combo.appendChild(opt);
+            });
+        }
+
+        async function autoCreateSession() {
+            if (isAutoCreating) return;
+            isAutoCreating = true;
+            log("No sessions found. Auto-creating Genesis Model...");
+            try {
+                const res = await fetch(getBaseUrl() + `/forge/session?runtime=SWT`, {
+                    method: 'POST',
+                    body: JSON.stringify({ name: "Genesis Model", modelType: 'MLP' })
+                });
+                const data = await res.json();
+                await loadSessions();
+                if (data && data.id) selectSession(data.id);
+            } catch (e) {
+                log(`Auto-create error: ${e.message}`);
+            } finally {
+                isAutoCreating = false;
+            }
+        }
+
+        function renderSessionList() {
+            const list = document.getElementById("session-list");
+            list.innerHTML = '';
+
+            sessions.forEach(s => {
+                const item = document.createElement("div");
+                item.className = `session-item ${s.id === activeSessionId ? 'active' : ''}`;
+                item.onclick = () => selectSession(s.id);
+
+                const name = document.createElement("span");
+                name.className = "session-name";
+                name.textContent = s.name;
+                item.appendChild(name);
+
+                const info = document.createElement("div");
+                info.className = "session-info";
+
+                const type = document.createElement("span");
+                type.textContent = s.modelType;
+                info.appendChild(type);
+
+                const status = document.createElement("span");
+                status.className = `session-status ${s.status === 'TRAINING' ? 'status-training' : ''}`;
+                status.textContent = s.status;
+                info.appendChild(status);
+
+                item.appendChild(info);
+                list.appendChild(item);
+            });
+        }
+
+        function updateGuidance() {
+            // Creatic assistant takes over when it is loaded (HTTP context);
+            // the SWT Browser (file://) falls back to native guidance so the
+            // "Recommended Next Steps" panel is always functional.
+            if (window.Creatic && window.Creatic.refresh) {
+                window.Creatic.refresh();
+                return;
+            }
+            renderNativeGuidance();
+        }
+
+        // Native guidance: derives recommended next steps from the
+        // authoritative forge.workflow.status of the active session.
+        function renderNativeGuidance() {
+            const el = document.getElementById('guidance-content');
+            if (!el) return;
+            const session = sessions.find(s => s.id === activeSessionId);
+            if (!session) {
+                el.innerHTML = 'Select a session to begin.';
+                return;
+            }
+            const state = session.uiState ? session.uiState['forge.workflow.status'] : null;
+            const steps = [
+                { key: 'ARCH_GENERATED', label: 'Review and confirm model properties' },
+                { key: 'PROPERTIES_CONFIRMED', label: 'Select a training dataset' },
+                { key: 'DATASET_SELECTED', label: 'Start model training' },
+                { key: 'TRAINING_ACTIVE', label: 'Monitor training progress below' },
+                { key: 'TRAINING_COMPLETED', label: 'Run model evaluation' },
+                { key: 'EVALUATED', label: 'Export the trained model' }
+            ];
+            const order = ['START', 'ARCH_GENERATED', 'PROPERTIES_CONFIRMED', 'DATASET_SELECTED',
+                           'TRAINING_ACTIVE', 'TRAINING_COMPLETED', 'EVALUATED', 'EXPORTED'];
+            const currentIdx = order.indexOf(state || 'START');
+            const isTraining = session.status === 'TRAINING' || session.lifecycleState === 'TRAINING';
+            let html = '';
+            steps.forEach((step, i) => {
+                const stepIdx = order.indexOf(step.key);
+                const cls = isTraining && i === 3 ? 'current'
+                          : (stepIdx < currentIdx ? 'done'
+                          : (stepIdx === currentIdx ? 'current' : ''));
+                html += `<div class="guidance-step ${cls}"><span class="step-dot"></span>${step.label}</div>`;
+            });
+            if (isTraining && session.currentEpoch != null && session.totalEpochs > 0) {
+                html += `<div class="guidance-step current"><span class="step-dot"></span>` +
+                        `Epoch ${session.currentEpoch} / ${session.totalEpochs} in progress</div>`;
+            }
+            el.innerHTML = html;
+        }
+
+        // Syncs the Forge mode tab strip with the active visualization.
+        function updateDemoTabActive() {
+            document.querySelectorAll('#interactive-demos-palette .tab-btn').forEach(btn => {
+                const type = btn.getAttribute('data-demo-type');
+                btn.classList.toggle('active', !!type && currentViz === ('INTERACTIVE_' + type));
+            });
+        }
+
+        function updateBreadcrumbs() {
+            const container = document.getElementById("breadcrumbs");
+            if (!container) return;
+
+            const session = sessions.find(s => s.id === activeSessionId);
+            const sessionName = session ? session.name : (activeSessionId || "No Session");
+
+            const vizLabels = {
+                'ARCHITECTURE': '📊 Architecture',
+                'SELF_EVO': '🧪 Self-Evo',
+                'DATASET': '📂 Dataset Explorer',
+                'TRAINING': '🎛️ Training Monitor',
+                'EVOLUTION': '🧬 Evolution Timeline',
+                'WALKTHROUGH': '📖 Study Walkthrough'
+            };
+            const vizName = vizLabels[currentViz] || currentViz;
+
+            container.innerHTML = `
+                <span class="breadcrumb-item" onclick="onVizChange()">🔨 Forge</span>
+                <span class="breadcrumb-separator">/</span>
+                <span class="breadcrumb-item" onclick="refreshViz()">${sessionName}</span>
+                <span class="breadcrumb-separator">/</span>
+                <span class="breadcrumb-item active">${vizName}</span>
+            `;
+        }
+
+        async function selectSession(id) {
+            if (!id) return;
+            let session = sessions.find(s => s.id === id || s.name === id);
+            if (session) {
+                id = session.id;
+            }
+            const previousActiveId = activeSessionId;
+            activeSessionId = id;
+
+            const combo = document.getElementById('session-select-combo');
+            if (combo && combo.value !== id) combo.value = id;
+
+            const state = (session && session.lifecycleState) ? session.lifecycleState : 'CREATED';
+            updateLifecycleUI(state);
+
+            if ((session && (session.status === 'TRAINING' || session.lifecycleState === 'TRAINING')) || id === activeAiSession) {
+                isTraining = true;
+            } else {
+                isTraining = false;
+            }
+            updateButtonState();
+
+            renderSessionList();
+            await fetchModel(id);
+            await updateModelPropertiesUI();
+            if (previousActiveId !== id) {
+                log(`Switched to session: ${session ? session.name : id}`);
+            }
+
+            // Restore or default Viz State to TRAINING for active AI Commander / training session
+            if (id === activeAiSession || isTraining || (session && (session.status === 'TRAINING' || session.lifecycleState === 'TRAINING' || session.modelType === 'SELF_EVO'))) {
+                currentViz = 'TRAINING';
+                vizAutoRefresh = true;
+            } else if (session && session.uiState && session.uiState.selectedVisualization) {
+                currentViz = session.uiState.selectedVisualization;
+                vizAutoRefresh = !!session.uiState.autoRefreshEnabled;
+            }
+
+            const vizSel = document.getElementById('viz-selector');
+            if (vizSel) vizSel.value = currentViz;
+
+            setupAutoRefresh();
+            onVizChange();
+            updateGuidance();
+
+            if (window.forgeAction) forgeAction("SESSION_SWITCHED", id);
+        }
+
+        function updateLifecycleUI(state) {
+            const badge = document.getElementById('lifecycle-badge');
+            badge.textContent = state;
+
+            const colors = {
+                'CREATED': '#888',
+                'TRAINING': '#dcdcaa',
+                'FROZEN': '#4fc1ff',
+                'DEPLOYED': '#89d185',
+                'EVOLVING': '#c586c0'
+            };
+            badge.style.color = colors[state] || '#aaa';
+            badge.style.borderColor = colors[state] || '#333';
+            badge.style.border = '1px solid';
+        }
+
+        function updateButtonState() {
+            const hasSession = activeSessionId !== null;
+            const session = sessions.find(s => s.id === activeSessionId);
+            const state = (session && session.lifecycleState) ? session.lifecycleState : 'CREATED';
+
+            document.getElementById('train-btn').disabled = !hasSession || (state === 'FROZEN' || state === 'COMPILING');
+            document.getElementById('stop-btn').disabled = !hasSession || !isTraining;
+
+            if (document.getElementById('json-editor-btn')) document.getElementById('json-editor-btn').disabled = !hasSession;
+            if (document.getElementById('clone-btn')) document.getElementById('clone-btn').disabled = !hasSession;
+            if (document.getElementById('save-arch-btn')) document.getElementById('save-arch-btn').disabled = !hasSession;
+            if (document.getElementById('delete-btn')) document.getElementById('delete-btn').disabled = !hasSession;
+            if (document.getElementById('snapshot-btn')) document.getElementById('snapshot-btn').disabled = !hasSession;
+            if (document.getElementById('dataset-selector')) document.getElementById('dataset-selector').disabled = !hasSession;
+        }
+
+        async function fetchModel(id) {
+            const encId = encodeURIComponent(id);
+            const modelUrl = getBaseUrl() + `/forge/session/${encId}/model?runtime=SWT`;
+            const sessionUrl = getBaseUrl() + `/forge/session/${encId}?runtime=SWT`;
+            try {
+                model = await fetchBackendJson(modelUrl);
+                if (!model.nodes) model = { nodes: [], links: [] };
+
+                document.getElementById('json-fallback').value = JSON.stringify(model, null, 2);
+                initGraph();
+
+                // Also fetch session details for UI state
+                const sessionDetails = await fetchBackendJson(sessionUrl);
+                updateWorkflowUI(sessionDetails.uiState);
+            } catch (e) {
+                logBackendError(`Error fetching model/session details: ${e.message} (URLs: ${modelUrl}, ${sessionUrl})`);
+            }
+        }
+
+        function updateWorkflowUI(uiState) {
+            const status = uiState['forge.workflow.status'] || 'START';
+            const panel = document.getElementById('workflow-panel');
+            panel.style.display = activeSessionId ? 'block' : 'none';
+
+            const steps = ['w-arch', 'w-props', 'w-data', 'w-train', 'w-eval', 'w-export'];
+            const statusMap = {
+                'START': -1,
+                'ARCH_GENERATED': 0,
+                'PROPERTIES_CONFIRMED': 1,
+                'DATASET_SELECTED': 2,
+                'TRAINING_ACTIVE': 3,
+                'TRAINING_COMPLETED': 4,
+                'EVALUATED': 5,
+                'EXPORTED': 6
+            };
+
+            const currentIndex = statusMap[status];
+
+            steps.forEach((id, idx) => {
+                const el = document.getElementById(id);
+                el.classList.remove('active', 'completed', 'disabled');
+                if (idx < currentIndex) el.classList.add('completed');
+                else if (idx === currentIndex) el.classList.add('active');
+                else el.classList.add('disabled');
+            });
+
+            // UI locking based on workflow
+            const session = sessions.find(s => s.id === activeSessionId);
+            const isSelfEvo = session && session.modelType === 'SELF_EVO';
+
+            document.getElementById('confirm-props-btn').disabled = (currentIndex !== 1 && currentIndex !== 0);
+            document.getElementById('dataset-selector').disabled = (currentIndex < 2);
+            document.getElementById('train-btn').disabled = isSelfEvo ? (currentIndex < 2) : (currentIndex < 3);
+
+            // Highlight properties panel if review is mandatory
+            const propPanel = document.getElementById('properties-panel');
+            if (status === 'ARCH_GENERATED' || status === 'START' && model.nodes.length > 0) {
+                propPanel.classList.add('highlight-focus');
+            } else {
+                propPanel.classList.remove('highlight-focus');
+            }
+        }
+
+        async function updateModelPropertiesUI() {
+            if (!activeSessionId) return;
+            try {
+                const session = await fetchBackendJson(getBaseUrl() + `/forge/session/${activeSessionId}?runtime=SWT`);
+                const uiState = session.uiState || {};
+
+                document.getElementById('lr').value = uiState.lr || 0.001;
+                document.getElementById('batch').value = uiState.batch || 32;
+                document.getElementById('optimizer').value = uiState.optimizer || 'adam';
+                document.getElementById('epochs').value = uiState.epochs || 10;
+
+                if (document.getElementById('source-markdown')) {
+                    document.getElementById('collector-project').checked = uiState.collector_project !== false;
+                    document.getElementById('collector-disk').checked = !!uiState.collector_disk;
+                    document.getElementById('collector-pdf').checked = uiState.collector_pdf !== false;
+                    document.getElementById('collector-mcp').checked = !!uiState.collector_mcp;
+                    document.getElementById('collector-internet').checked = !!uiState.collector_internet;
+
+                    document.getElementById('source-markdown').checked = uiState.source_markdown !== false;
+                    document.getElementById('source-java').checked = !!uiState.source_java;
+                    document.getElementById('source-xml').checked = !!uiState.source_xml;
+                    document.getElementById('source-json').checked = !!uiState.source_json;
+                    document.getElementById('source-configuration').checked = !!uiState.source_configuration;
+                    document.getElementById('source-external').checked = !!uiState.source_external;
+
+                    document.getElementById('assistance-extraction').checked = uiState.assistance_extraction !== false;
+                    document.getElementById('assistance-qa').checked = uiState.assistance_qa !== false;
+                    document.getElementById('assistance-quality').checked = uiState.assistance_quality !== false;
+                }
+
+                const dynamic = document.getElementById('dynamic-properties');
+                dynamic.innerHTML = '';
+
+                const type = session.modelType;
+                if (type === 'MLP') {
+                    addDynamicProp('layers', 'Hidden Layers', uiState.layers || 1, 'number');
+                    addDynamicProp('hidden_size', 'Hidden Size', uiState.hidden_size || 64, 'number');
+                } else if (type === 'CNN') {
+                    addDynamicProp('filters', 'Filters', uiState.filters || 32, 'number');
+                    addDynamicProp('kernel_size', 'Kernel Size', uiState.kernel_size || 3, 'number');
+                } else if (type === 'TRANSFORMER') {
+                    addDynamicProp('heads', 'Attention Heads', uiState.heads || 8, 'number');
+                    addDynamicProp('d_model', 'Model Dim', uiState.d_model || 512, 'number');
+                } else if (type === 'LLM') {
+                    addDynamicProp('vocab_size', 'Vocab Size', uiState.vocab_size || 32000, 'number');
+                    addDynamicProp('context_length', 'Context Length', uiState.context_length || 2048, 'number');
+                }
+            } catch (e) { logBackendError(`Error updating properties UI: ${e.message}`); }
+        }
+
+        function addDynamicProp(id, label, value, type) {
+            const group = document.createElement('div');
+            group.className = 'control-group';
+            group.innerHTML = `
+                <label>${label}</label>
+                <input type="${type}" id="prop-${id}" value="${value}" onchange="persistProperty('${id}', this.value)">
+            `;
+            document.getElementById('dynamic-properties').appendChild(group);
+        }
+
+        async function persistProperty(key, value) {
+            if (!activeSessionId) return;
+            await persistUiState(key, value);
+            // If it's a structural property, we might want to regenerate architecture
+            const structuralProps = ['layers', 'hidden_size', 'filters', 'heads'];
+            if (structuralProps.includes(key)) {
+                 log(`Structural property ${key} changed. Regenerating architecture...`);
+                 // This would call handleGenerateArchitecture on backend
+                 const session = sessions.find(s => s.id === activeSessionId);
+                 await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/generate-architecture?runtime=SWT`, {
+                    method: 'POST',
+                    body: JSON.stringify({ modelType: session.modelType })
+                 });
+            }
+        }
+
+        async function confirmProperties() {
+            if (!activeSessionId) return;
+
+            const session = sessions.find(s => s.id === activeSessionId);
+            const isSelfEvo = session && session.modelType === 'SELF_EVO';
+            const nextStatus = isSelfEvo ? 'DATASET_SELECTED' : 'PROPERTIES_CONFIRMED';
+
+            log(`Properties confirmed. Moving to ${isSelfEvo ? 'pipeline activation' : 'dataset selection'}.`);
+
+            await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/uistate/forge.workflow.status?runtime=SWT`, {
+                method: 'POST',
+                body: JSON.stringify({ value: nextStatus })
+            });
+            await fetchModel(activeSessionId);
+        }
+
+        async function runEvaluation() {
+            if (!activeSessionId) return;
+            log("Running model evaluation...");
+            await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/uistate/forge.workflow.status?runtime=SWT`, {
+                method: 'POST',
+                body: JSON.stringify({ value: 'EVALUATED' })
+            });
+            await fetchModel(activeSessionId);
+        }
+
+        async function onDatasetSelect(val) {
+            if (!activeSessionId || !val) return;
+            log(`Dataset ${val} selected.`);
+            await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/uistate/forge.workflow.status?runtime=SWT`, {
+                method: 'POST',
+                body: JSON.stringify({ value: 'DATASET_SELECTED' })
+            });
+            await fetchModel(activeSessionId);
+        }
+
+        function initGraph() {
+            const svg = document.getElementById("canvas");
+            svg.innerHTML = `
+                <defs>
+                    <marker id="arrowhead" viewBox="-0 -5 10 10" refX="20" refY="0" orient="auto" markerWidth="6" markerHeight="6" xoverflow="visible">
+                        <path d="M 0,-5 L 10 ,0 L 0,5" fill="#555" style="stroke: none;"></path>
+                    </marker>
+                </defs>
+            `;
+
+            const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            g.setAttribute("class", "graph-root");
+            g.setAttribute("transform", `translate(${panX}, ${panY})`);
+            svg.appendChild(g);
+
+            // Background for panning
+            const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+            bg.setAttribute("width", "2000");
+            bg.setAttribute("height", "2000");
+            bg.setAttribute("fill", "transparent");
+            bg.onmousedown = (e) => {
+                isPanning = true;
+                startX = e.clientX - panX;
+                startY = e.clientY - panY;
+            };
+            g.appendChild(bg);
+
+            model.links.forEach(l => {
+                const source = model.nodes.find(n => n.id === (l.source.id || l.source));
+                const target = model.nodes.find(n => n.id === (l.target.id || l.target));
+                if (source && target) {
+                    const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                    line.setAttribute("class", "link");
+                    line.setAttribute("x1", source.x || 100);
+                    line.setAttribute("y1", source.y || 100);
+                    line.setAttribute("x2", target.x || 200);
+                    line.setAttribute("y2", target.y || 200);
+                    g.appendChild(line);
+                }
+            });
+
+            model.nodes.forEach(n => {
+                const nodeG = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                nodeG.setAttribute("class", `node node-${n.type || 'CUSTOM'}`);
+                nodeG.setAttribute("transform", `translate(${n.x || 100},${n.y || 100})`);
+                nodeG.setAttribute("style", "cursor: grab;");
+                nodeG.onmousedown = (e) => {
+                    e.stopPropagation();
+                    draggedNode = n;
+                    startX = e.clientX - n.x;
+                    startY = e.clientY - n.y;
+                    nodeG.style.cursor = 'grabbing';
+                };
+                nodeG.onclick = () => inspectNode(n);
+
+                if (n.type === 'TEXT') {
+                    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    text.setAttribute("text-anchor", "middle");
+                    text.textContent = n.name;
+                    nodeG.appendChild(text);
+                } else if (n.type === 'SHAPE') {
+                    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+                    rect.setAttribute("x", "-50");
+                    rect.setAttribute("y", "-30");
+                    rect.setAttribute("width", "100");
+                    rect.setAttribute("height", "60");
+                    rect.setAttribute("rx", "5");
+                    nodeG.appendChild(rect);
+                } else if (n.type === 'DIRECTION') {
+                    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+                    path.setAttribute("d", "M -10,-5 L 10,0 L -10,5 Z");
+                    nodeG.appendChild(path);
+                } else {
+                    const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                    circle.setAttribute("r", "20");
+                    nodeG.appendChild(circle);
+
+                    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    text.setAttribute("dy", "35");
+                    text.setAttribute("text-anchor", "middle");
+                    text.textContent = n.name;
+                    nodeG.appendChild(text);
+                }
+
+                g.appendChild(nodeG);
+            });
+
+            svg.onmousemove = (e) => {
+                if (isPanning) {
+                    const nextX = e.clientX - startX;
+                    const nextY = e.clientY - startY;
+                    if (Number.isFinite(nextX) && Number.isFinite(nextY)) {
+                        panX = nextX;
+                        panY = nextY;
+                        g.setAttribute("transform", `translate(${panX}, ${panY})`);
+                    }
+                } else if (draggedNode) {
+                    const nextX = e.clientX - startX;
+                    const nextY = e.clientY - startY;
+                    if (Number.isFinite(nextX) && Number.isFinite(nextY)) {
+                        draggedNode.x = nextX;
+                        draggedNode.y = nextY;
+                        initGraph();
+                    }
+                }
+            };
+
+            svg.onmouseup = () => {
+                isPanning = false;
+                draggedNode = null;
+            };
+
+            updateGuidance();
+        }
+
+        // Palette and Canvas actions
+        function onNodeDrag(event, type) {
+            event.dataTransfer.setData("nodeType", type);
+        }
+
+        const canvasEl = document.getElementById('canvas');
+        canvasEl.addEventListener('dragover', e => e.preventDefault());
+        canvasEl.addEventListener('drop', async e => {
+            e.preventDefault();
+            const type = e.dataTransfer.getData("nodeType");
+            if (!type) return;
+
+            const rect = canvasEl.getBoundingClientRect();
+            const x = e.clientX - rect.left - panX;
+            const y = e.clientY - rect.top - panY;
+
+            const isUtility = ['TEXT', 'DIRECTION', 'SHAPE', 'CONNECTION', 'RESIDUAL'].includes(type);
+
+            if (activeSessionId && !isUtility) {
+                log(`Generating full ${type} architecture...`);
+                try {
+                    await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/generate-architecture?runtime=SWT`, {
+                        method: 'POST',
+                        body: JSON.stringify({ modelType: type })
+                    });
+                } catch (e) { log(`Error generating architecture: ${e.message}`); }
+            } else {
+                const newNode = {
+                    id: "node_" + Date.now(),
+                    name: type.toLowerCase() + "_" + (model.nodes.length + 1),
+                    type: type,
+                    x: x, y: y
+                };
+
+                model.nodes.push(newNode);
+                initGraph();
+                log(`Added ${type} ${isUtility ? 'utility' : 'node'} to local state.`);
+            }
+        });
+
+        async function createNewSession() {
+            const name = prompt("Enter Session Name:");
+            if (!name) return;
+            try {
+                const res = await fetch(getBaseUrl() + `/forge/session?runtime=SWT`, {
+                    method: 'POST',
+                    body: JSON.stringify({ name: name, modelType: 'MLP' })
+                });
+                const data = await res.json();
+                await loadSessions();
+                selectSession(data.id);
+            } catch (e) { log(`Error: ${e.message}`); }
+        }
+
+        async function showDemoDialog() {
+            const type = prompt("Select Demo Type (NEURON, MLP, CNN, TRANSFORMER):", "MLP");
+            if (!type) return;
+
+            const name = prompt("Enter Demo Session Name:", "Demo " + type);
+            if (!name) return;
+
+            try {
+                const res = await fetch(getBaseUrl() + '/forge/session?runtime=SWT', {
+                    method: 'POST',
+                    body: JSON.stringify({ name: name, modelType: type.toUpperCase(), isDemo: true })
+                });
+                const data = await res.json();
+                await loadSessions();
+                selectSession(data.id);
+                log(`Demo ${type} loaded.`);
+            } catch (e) { log(`Error loading demo: ${e.message}`); }
+        }
+
+        async function saveAllSessions() {
+            try {
+                const res = await fetch(getBaseUrl() + `/forge/save-all?runtime=SWT`, { method: 'POST' });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    log("All Forge sessions persisted to disk.");
+                    showModalDialog({ title: "Sessions Saved", content: "All open Forge sessions saved successfully to disk." });
+                } else {
+                    log("Save error: " + data.error);
+                }
+            } catch (e) { log(`Error saving all: ${e.message}`); }
+        }
+
+        async function saveActiveModel() {
+            if (!activeSessionId) {
+                log("No active session to save.");
+                return;
+            }
+            try {
+                await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/model?runtime=SWT`, {
+                    method: 'POST',
+                    body: JSON.stringify(model)
+                });
+                log("Architecture saved to server.");
+                if (window.forgeAction) forgeAction("UPDATE_MODEL", JSON.stringify({ sessionId: activeSessionId, modelGraph: JSON.stringify(model) }));
+            } catch (e) { log(`Save error: ${e.message}`); }
+        }
+
+        function toggleJsonEditor() {
+            const editor = document.getElementById('json-fallback');
+            if (editor.style.display === 'block') {
+                try {
+                    model = JSON.parse(editor.value);
+                    initGraph();
+                    editor.style.display = 'none';
+                } catch (e) { showModalDialog({ title: "Invalid JSON", content: "Invalid JSON structure. Please check syntax." }); }
+            } else {
+                editor.value = JSON.stringify(model, null, 2);
+                editor.style.display = 'block';
+            }
+        }
+
+        async function startTraining() {
+            if (!activeSessionId) {
+                log("No active session to train.");
+                return;
+            }
+
+            const session = sessions.find(s => s.id === activeSessionId);
+            if (session && session.modelType === 'SELF_EVO') {
+                if (window.startForging) {
+                    isTraining = true;
+                    updateTrainingButtonStates('RUNNING');
+
+                    await window.startForging();
+                    await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/uistate/forge.workflow.status?runtime=SWT`, {
+                        method: 'POST',
+                        body: JSON.stringify({ value: 'TRAINING_ACTIVE' })
+                    });
+                    await fetchModel(activeSessionId);
+                    return;
+                }
+            }
+
+            isTraining = true;
+            updateTrainingButtonStates('RUNNING');
+            document.getElementById('training-progress-container').style.display = 'block';
+            log("Training started...");
+
+            await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/uistate/forge.workflow.status?runtime=SWT`, {
+                method: 'POST',
+                body: JSON.stringify({ value: 'TRAINING_ACTIVE' })
+            });
+
+            if (window.forgeAction) forgeAction("UPDATE_STATUS", JSON.stringify({ sessionId: activeSessionId, status: "TRAINING" }));
+            const finishBtn = document.getElementById('finish-btn');
+            if (finishBtn) {
+                finishBtn.disabled = false;
+                finishBtn.innerText = 'FINISH';
+            }
+
+            // Update session status in local state for immediate guidance refresh
+            if (session) session.status = 'TRAINING';
+            updateGuidance();
+            await fetchModel(activeSessionId);
+        }
+
+        async function finishTraining() {
+            if (!activeSessionId) return;
+            try {
+                const finishBtn = document.getElementById('finish-btn');
+                if (finishBtn) {
+                    finishBtn.disabled = true;
+                    finishBtn.innerText = 'FINISHING...';
+                }
+                log("Stop requested. Finishing current epoch...");
+                const res = await fetch(getBaseUrl() + '/forge/session/' + activeSessionId + '/finish', { method: 'POST' });
+                const data = await res.json();
+                log("Finish requested: " + (data.message || "Finishing current epoch and validating model state before export."));
+            } catch (e) {
+                log("Error requesting finish: " + e.message);
+                const finishBtn = document.getElementById('finish-btn');
+                if (finishBtn) {
+                    finishBtn.disabled = false;
+                    finishBtn.innerText = 'FINISH';
+                }
+            }
+        }
+
+        function stopTraining() {
+            if (!activeSessionId) return;
+            // STOP must invoke the real backend stop path; a UI-only state flip
+            // would desynchronize the page from the actual training process.
+            log("Stop requested. Waiting for backend confirmation...");
+            fetch(getBaseUrl() + `/forge/session/${encodeURIComponent(activeSessionId)}/finish`, { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    log("Backend stop response: " + (data.message || JSON.stringify(data)));
+                    updateLiveTrainingState();
+                })
+                .catch(e => log("Error requesting stop: " + e.message));
+        }
+
+        async function pauseTraining() {
+            if (!activeSessionId) return;
+            log("Pause requested. The trainer finishes the current batch and saves a checkpoint...");
+            try {
+                const res = await fetch(getBaseUrl() + `/forge/session/${encodeURIComponent(activeSessionId)}/forging/pause`, { method: 'POST' });
+                const data = await res.json();
+                log(data.message || ("Pause request accepted: " + JSON.stringify(data)));
+                updateLiveTrainingState();
+            } catch (e) {
+                log("Error requesting pause: " + e.message);
+            }
+        }
+
+        async function resumeTraining() {
+            if (!activeSessionId) return;
+            log("Resume requested. The forge pipeline resumes from the saved checkpoint...");
+            try {
+                const res = await fetch(getBaseUrl() + `/forge/session/${encodeURIComponent(activeSessionId)}/forging/resume`, { method: 'POST' });
+                const data = await res.json();
+                log(data.status ? ("Resume requested: " + data.status) : "Resume requested.");
+                isTraining = true;
+                document.getElementById('train-btn').disabled = true;
+                document.getElementById('training-progress-container').style.display = 'block';
+                updateLiveTrainingState();
+            } catch (e) {
+                log("Error requesting resume: " + e.message);
+            }
+        }
+
+        function updateTrainingButtonStates(status) {
+            const trainBtn = document.getElementById('train-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            const resumeBtn = document.getElementById('resume-btn');
+            const finishBtn = document.getElementById('finish-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            if (!trainBtn) return;
+            const s = (status || '').toUpperCase();
+            const running = s === 'RUNNING' || s === 'TRAINING';
+            const paused = s === 'PAUSED';
+            trainBtn.disabled = running || paused;
+            pauseBtn.disabled = !running;
+            resumeBtn.disabled = !paused;
+            finishBtn.disabled = !running;
+            stopBtn.disabled = !running && !paused;
+        }
+
+        let lastLiveMetricsUpdate = 0;
+        async function updateLiveTrainingState() {
+            if (!activeSessionId) return;
+            const now = Date.now();
+            if (now - lastLiveMetricsUpdate < 1000) return;
+            lastLiveMetricsUpdate = now;
+
+            let metrics = null;
+            try {
+                const res = await fetch(getBaseUrl() + `/forge/session/${encodeURIComponent(activeSessionId)}/training/metrics?runtime=SWT`);
+                if (res.ok) metrics = await res.json();
+            } catch (e) {
+                return;
+            }
+            if (!metrics) return;
+
+            const status = (metrics.status || '').toUpperCase();
+            updateTrainingButtonStates(status);
+
+            const progressContainer = document.getElementById('training-progress-container');
+            const progressBar = document.getElementById('training-progress-bar');
+            const progressText = document.getElementById('training-progress-text');
+            const lossSpan = document.getElementById('metric-loss');
+
+            if (status === 'RUNNING' || status === 'TRAINING') {
+                isTraining = true;
+                if (progressContainer) progressContainer.style.display = 'block';
+            }
+            if (metrics.progressPercent != null && metrics.progressPercent >= 0) {
+                if (progressContainer) progressContainer.style.display = 'block';
+                if (progressBar) progressBar.style.width = Math.min(100, metrics.progressPercent) + '%';
+                if (progressText) progressText.textContent = metrics.progressPercent + '%';
+            }
+            if (metrics.trainingLoss > 0 && lossSpan) {
+                lossSpan.textContent = metrics.trainingLoss.toFixed(4);
+                if (metrics.validationLoss > 0) {
+                    lossSpan.textContent = metrics.trainingLoss.toFixed(4) + ' / val ' + metrics.validationLoss.toFixed(4);
+                }
+            }
+
+            const session = sessions.find(s => s.id === activeSessionId || s.name === activeSessionId);
+            if (session) {
+                session.liveStatus = metrics.status;
+                session.currentEpoch = metrics.currentEpoch;
+                session.totalEpochs = metrics.totalEpochs;
+                session.currentLoss = metrics.trainingLoss;
+            }
+
+            if (currentViz === 'TRAINING') {
+                try {
+                    let events = [];
+                    const eventsRes = await fetch(getBaseUrl() + `/forge/session/${encodeURIComponent(activeSessionId)}/training/events?runtime=SWT`);
+                    if (eventsRes.ok) events = await eventsRes.json();
+                    renderTrainingViz(metrics, events);
+                } catch (e) {}
+            }
+        }
+
+        function createSessionSnapshot() {
+            if (!activeSessionId) return;
+            if (window.forgeAction) forgeAction("CREATE_SNAPSHOT", JSON.stringify({ sessionId: activeSessionId }));
+            log("Snapshot request sent.");
+        }
+
+        async function deleteActiveSession() {
+            if (!activeSessionId) return;
+            if (!confirm("Delete this session?")) return;
+            try {
+                await fetch(getBaseUrl() + `/forge/session/${activeSessionId}?runtime=SWT`, { method: 'DELETE' });
+                log("Session deleted.");
+                activeSessionId = null;
+                await loadSessions();
+            } catch (e) { log(`Error: ${e.message}`); }
+        }
+
+        function inspectNode(d) {
+            log(`Inspecting ${d.name} (${d.type})`);
+        }
+
+        // --- VISUALIZATION LOGIC ---
+
+        function onVizChange() {
+            currentViz = document.getElementById('viz-selector').value;
+            updateVizControls();
+            updateBreadcrumbs();
+            updateDemoTabActive();
+            refreshViz();
+            persistUiState('selectedVisualization', currentViz);
+        }
+
+        function updateVizControls() {
+            const controls = document.getElementById('viz-controls');
+            controls.innerHTML = '';
+
+            const refreshBtn = document.createElement('button');
+            refreshBtn.className = 'btn btn-sm';
+            refreshBtn.textContent = 'Refresh';
+            refreshBtn.onclick = refreshViz;
+            controls.appendChild(refreshBtn);
+
+            const autoLabel = document.createElement('label');
+            autoLabel.style.fontSize = '0.7em';
+            autoLabel.style.display = 'flex';
+            autoLabel.style.alignItems = 'center';
+            autoLabel.style.gap = '3px';
+            const autoCheck = document.createElement('input');
+            autoCheck.type = 'checkbox';
+            autoCheck.checked = vizAutoRefresh;
+            autoCheck.onchange = (e) => {
+                vizAutoRefresh = e.target.checked;
+                persistUiState('autoRefreshEnabled', vizAutoRefresh);
+                setupAutoRefresh();
+            };
+            autoLabel.appendChild(autoCheck);
+            autoLabel.appendChild(document.createTextNode('Auto'));
+            controls.appendChild(autoLabel);
+
+            if (currentViz === 'DATASET') {
+                const search = document.createElement('input');
+                search.type = 'text';
+                search.placeholder = 'Search...';
+                search.className = 'viz-search-input';
+                search.style.width = '120px';
+                controls.appendChild(search);
+
+                const prevBtn = document.createElement('button');
+                prevBtn.className = 'btn btn-sm';
+                prevBtn.textContent = '<';
+                prevBtn.onclick = () => { currentSampleIndex = Math.max(0, currentSampleIndex - 1); refreshViz(); };
+                controls.appendChild(prevBtn);
+
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'btn btn-sm';
+                nextBtn.textContent = '>';
+                nextBtn.onclick = () => { currentSampleIndex++; refreshViz(); };
+                controls.appendChild(nextBtn);
+            }
+
+            if (currentViz === 'WALKTHROUGH') {
+                const playBtn = document.createElement('button');
+                playBtn.className = 'btn btn-sm btn-primary';
+                playBtn.innerHTML = '▶ Play';
+                playBtn.onclick = startWalkthroughAutoPlay;
+                controls.appendChild(playBtn);
+
+                const stepBtn = document.createElement('button');
+                stepBtn.className = 'btn btn-sm';
+                stepBtn.textContent = 'Next Step';
+                stepBtn.onclick = () => {
+                    const steps = [walkthroughStep1Create, walkthroughStep2Forward, walkthroughStep3Train, walkthroughStep4Generate];
+                    const next = steps[walkthroughStep % 4];
+                    next();
+                };
+                controls.appendChild(stepBtn);
+
+                const studyBtn = document.createElement('button');
+                studyBtn.className = 'btn btn-sm';
+                studyBtn.textContent = isStudyMode ? 'Close Study' : 'Study Mode';
+                studyBtn.onclick = () => {
+                    isStudyMode = !isStudyMode;
+                    studyBtn.textContent = isStudyMode ? 'Close Study' : 'Study Mode';
+                    const editArea = document.getElementById('study-messages');
+                    if (editArea) editArea.style.display = isStudyMode ? 'block' : 'none';
+                };
+                controls.appendChild(studyBtn);
+            }
+        }
+
+        function setupAutoRefresh() {
+            if (refreshTimer) clearInterval(refreshTimer);
+            if (vizAutoRefresh) {
+                const interval = (currentViz === 'TRAINING' || currentViz === 'SELF_EVO' || isTraining) ? 1000 : vizRefreshInterval;
+                refreshTimer = setInterval(refreshViz, interval);
+            }
+        }
+
+        async function refreshViz() {
+            if (!activeSessionId) {
+                if (currentViz === 'INTERACTIVE_NEURON') {
+                    renderInteractiveNeuronDemo();
+                    return;
+                } else if (currentViz === 'INTERACTIVE_MLP') {
+                    renderInteractiveMlpDemo();
+                    return;
+                } else if (currentViz === 'INTERACTIVE_CNN') {
+                    renderInteractiveCnnDemo();
+                    return;
+                } else if (currentViz === 'INTERACTIVE_TRANSFORMER') {
+                    renderInteractiveTransformerDemo();
+                    return;
+                } else if (currentViz === 'INTERACTIVE_LLM') {
+                    renderInteractiveLlmDemo();
+                    return;
+                }
+                return;
+            }
+
+            const area = document.getElementById('viz-area');
+            const details = document.getElementById('viz-details-content');
+
+            const session = sessions.find(s => s.id === activeSessionId);
+            const isDemo = session && (session.uiState && (session.uiState.isDemo === true || session.uiState.isDemo === 'true'));
+
+            try {
+                const encSessionId = encodeURIComponent(activeSessionId);
+                if (currentViz === 'ARCHITECTURE') {
+                    const res = await fetch(getBaseUrl() + `/forge/session/${encSessionId}/structure?runtime=SWT`);
+                    if (!res.ok) throw new Error("Fetch failed");
+                    const data = await res.json();
+                    renderArchitectureViz(data);
+                } else if (currentViz === 'SELF_EVO') {
+                    const res = await fetch(getBaseUrl() + `/forge/session/${encSessionId}/forging/stats?runtime=SWT`);
+                    if (!res.ok) throw new Error("Fetch failed");
+                    const stats = await res.json();
+                    renderSelfEvoViz(stats);
+                } else if (currentViz === 'DATASET') {
+                    const statsRes = await fetch(getBaseUrl() + `/forge/session/${encSessionId}/dataset/stats?runtime=SWT`);
+                    if (!statsRes.ok) throw new Error("Fetch failed");
+                    const stats = await statsRes.json();
+                    const sampleRes = await fetch(getBaseUrl() + `/forge/session/${encSessionId}/dataset/sample/${currentSampleIndex}?runtime=SWT`);
+                    if (!sampleRes.ok) throw new Error("Fetch failed");
+                    const sample = await sampleRes.json();
+                    renderDatasetViz(stats, sample);
+                } else if (currentViz === 'TRAINING') {
+                    let metrics = {};
+                    try {
+                        const metricsRes = await fetch(getBaseUrl() + `/forge/session/${encSessionId}/training/metrics?runtime=SWT`);
+                        if (metricsRes.ok) {
+                            metrics = await metricsRes.json();
+                        }
+                    } catch (mErr) {
+                        console.warn("[FORGE] Could not fetch training metrics:", mErr);
+                    }
+                    let events = [];
+                    try {
+                        const eventsRes = await fetch(getBaseUrl() + `/forge/session/${encSessionId}/training/events?runtime=SWT`);
+                        if (eventsRes.ok) {
+                            events = await eventsRes.json();
+                        }
+                    } catch (eErr) {
+                        console.warn("[FORGE] Could not fetch training events:", eErr);
+                    }
+                    renderTrainingViz(metrics, events);
+                } else if (currentViz === 'EVOLUTION') {
+                    const res = await fetch(getBaseUrl() + `/forge/session/${encSessionId}/snapshots?runtime=SWT`);
+                    if (!res.ok) throw new Error("Fetch failed");
+                    const snapshots = await res.json();
+                    renderEvolutionViz(snapshots);
+                } else if (currentViz === 'WALKTHROUGH') {
+                    renderWalkthroughViz();
+                } else if (currentViz === 'INTERACTIVE_NEURON') {
+                    renderInteractiveNeuronDemo();
+                } else if (currentViz === 'INTERACTIVE_MLP') {
+                    renderInteractiveMlpDemo();
+                } else if (currentViz === 'INTERACTIVE_CNN') {
+                    renderInteractiveCnnDemo();
+                } else if (currentViz === 'INTERACTIVE_TRANSFORMER') {
+                    renderInteractiveTransformerDemo();
+                } else if (currentViz === 'INTERACTIVE_LLM') {
+                    renderInteractiveLlmDemo();
+                } else if (currentViz === 'INTERACTIVE_LLM_EVO') {
+                    renderInteractiveLlmEvoDemo();
+                } else if (currentViz === 'INTERACTIVE_SELF_EVO') {
+                    // Redirect to real SELF_EVO if session exists
+                    currentViz = 'SELF_EVO';
+                    document.getElementById('viz-selector').value = 'SELF_EVO';
+                    refreshViz();
+                }
+            } catch (e) {
+                if (isDemo) {
+                    renderDemoFallback();
+                } else {
+                    area.innerHTML = `<div style="padding:20px; color:var(--error)">Error loading visualization: ${e.message}</div>`;
+                }
+            }
+        }
+
+        function renderDemoFallback() {
+            const area = document.getElementById('viz-area');
+            if (currentViz === 'TRAINING') {
+                // Honest fallback: no fabricated loss/accuracy values are displayed
+                // when the backend is unreachable.
+                area.innerHTML = `<div style="padding:20px; color:var(--error)">Backend unreachable: training visualization is not available. No simulated metrics are shown.</div>`;
+            } else if (currentViz === 'ARCHITECTURE') {
+                area.innerHTML = `<div style="padding:20px; color:var(--error)">Backend unreachable: architecture visualization is not available.</div>`;
+            } else if (currentViz === 'DATASET') {
+                area.innerHTML = `<div style="padding:20px; color:var(--error)">Backend unreachable: dataset visualization is not available.</div>`;
+            } else {
+                area.innerHTML = `<div style="padding:20px; color:var(--accent)">[DEMO MODE] Visualization simulation active.</div>`;
+            }
+        }
+
+
+        async function setInteractiveDemo(type) {
+            currentViz = 'INTERACTIVE_' + type;
+            document.getElementById('viz-selector').value = currentViz;
+
+            if (type === 'SELF_EVO') {
+                // If there is already a SELF_EVO session, select it and show its live viz
+                let session = sessions.find(s => s.modelType === 'SELF_EVO');
+                if (session) {
+                    selectSession(session.id);
+                    currentViz = 'SELF_EVO';
+                    document.getElementById('viz-selector').value = 'SELF_EVO';
+                } else {
+                    // Try to create one, but don't block the interactive simulation view
+                    log("Creating new Self-Evo session for background forging...");
+                    try {
+                        const res = await fetch(getBaseUrl() + `/forge/session?runtime=SWT`, {
+                            method: 'POST',
+                            body: JSON.stringify({ name: "Self-Evo Live", modelType: 'SELF_EVO' })
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            await loadSessions();
+                            if (data && data.id) {
+                                selectSession(data.id);
+                                currentViz = 'SELF_EVO';
+                                document.getElementById('viz-selector').value = 'SELF_EVO';
+                            }
+                        }
+                    } catch (e) {
+                        log(`Note: Background session creation for Self-Evo failed (${e.message}). Using simulation mode.`);
+                    }
+                }
+            }
+
+            onVizChange();
+        }
+
+        async function persistUiState(key, value) {
+            if (!activeSessionId) return;
+            try {
+                await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/uistate/${key}?runtime=SWT`, {
+                    method: 'POST',
+                    body: JSON.stringify({ value: value })
+                });
+            } catch (e) { log(`Persist error: ${e.message}`); }
+        }
+
+        async function exportSnapshot(snapshotId) {
+            log(`Triggering deterministic export for snapshot: ${snapshotId}`);
+            if (window.forgeAction) {
+                const path = await forgeAction("exportModel", activeSessionId, activeSessionId, snapshotId);
+                log(`Export complete: ${path}`);
+                showModalDialog({
+                    title: "Model Export Complete",
+                    content: `Model exported successfully!\n\nDestination: ${path}\n\nYou can now deploy this model to Ollama or llama-cpp.`
+                });
+
+                await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/uistate/forge.workflow.status?runtime=SWT`, {
+                    method: 'POST',
+                    body: JSON.stringify({ value: 'EXPORTED' })
+                });
+                await fetchModel(activeSessionId);
+            }
+        }
+
+        async function compareSnapshot(id) {
+            log(`Comparing active session with snapshot: ${id}`);
+            try {
+                const res = await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/snapshots/compare/active/${id}?runtime=SWT`);
+                const diff = await res.json();
+
+                document.getElementById('viz-details-content').innerHTML = `
+                    <h4>Comparison Result</h4>
+                    <p><b>Snapshot:</b> ${id}</p>
+                    <div style="margin-top:10px; padding:10px; background:#f0f0f0; border:1px solid var(--border); border-radius:4px;">
+                        <div>Layers Added: <span class="diff-added">${diff.layersAdded || 0}</span></div>
+                        <div>Layers Removed: <span class="diff-removed">${diff.layersRemoved || 0}</span></div>
+                        <div>Parameter Delta: <span class="${(diff.paramDelta || 0) >= 0 ? 'diff-added' : 'diff-removed'}">${diff.paramDelta || 0}</span></div>
+                        <div>Loss Delta: <span class="${(diff.lossDelta || 0) <= 0 ? 'diff-added' : 'diff-removed'}">${diff.lossDelta || 0}</span></div>
+                    </div>
+                    <button class="btn btn-sm" style="width:100%; margin-top:10px;" onclick="refreshViz()">Back to Timeline</button>
+                `;
+            } catch (e) {
+                showModalDialog({ title: "Comparison Error", content: e.message });
+            }
+        }
+
+        // E2E Demo Logic
+        window.startE2EDemo = async function() {
+            if (!activeSessionId) {
+                showModalDialog({ title: "Session Required", content: "Please select or create a session before running the E2E demo." });
+                return;
+            }
+
+            document.getElementById('demo-panel').style.display = 'block';
+            resetDemoSteps();
+            updateDemoStep('step-init', 'active');
+
+            try {
+                const res = await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/demo?runtime=SWT`, { method: 'POST' });
+                log("E2E Demo started on backend...");
+            } catch (e) {
+                log("Demo error: " + e.message);
+            }
+        };
+
+        function resetDemoSteps() {
+            const steps = ['step-init', 'step-data', 'step-train', 'step-export', 'step-final'];
+            steps.forEach(id => {
+                const el = document.getElementById(id);
+                el.className = 'demo-step';
+            });
+        }
+
+        function updateDemoStep(id, status) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('active', 'completed');
+            if (status) el.classList.add(status);
+        }
+
+        function setLinksAnimating(animating) {
+            const links = document.querySelectorAll('.link');
+            links.forEach(l => {
+                if (animating) l.classList.add('animating');
+                else l.classList.remove('animating');
+            });
+        }
+
+        // Event Handling from Backend
+        async function handleRuntimeEvent(event) {
+            if (event.entityId !== activeSessionId) return;
+
+            switch(event.type) {
+                case 'FORGE_MODEL_CHANGED':
+                case 'UI_STATE_UPDATED':
+                case 'FORGE_SESSION_CREATED':
+                    await fetchModel(activeSessionId);
+                    await updateModelPropertiesUI();
+                    break;
+                case 'FORGE_DATASET_IMPORTED':
+                    updateDemoStep('step-init', 'completed');
+                    updateDemoStep('step-data', 'active');
+                    setTimeout(() => updateDemoStep('step-data', 'completed'), 1000);
+                    break;
+                case 'FORGE_TRAINING_STARTED':
+                    updateDemoStep('step-train', 'active');
+                    setLinksAnimating(true);
+                    currentViz = 'TRAINING';
+                    document.getElementById('viz-selector').value = 'TRAINING';
+                    onVizChange();
+                    break;
+                case 'EVOLUTION_PROGRESS':
+                    // Training simulation updates via viz
+                    refreshViz();
+                    // Update progress bar
+                    if (event.action && event.action.startsWith("DEMO_TRAINING_PROGRESS_")) {
+                        const step = parseInt(event.action.substring("DEMO_TRAINING_PROGRESS_".length));
+                        const percent = Math.min(100, (step + 1) * 20);
+                        document.getElementById('training-progress-bar').style.width = percent + '%';
+                        document.getElementById('training-progress-text').textContent = percent + '%';
+                    }
+                    break;
+                case 'EXPORT_READY':
+                    setLinksAnimating(false);
+                    updateDemoStep('step-train', 'completed');
+                    updateDemoStep('step-export', 'active');
+                    setTimeout(() => {
+                        updateDemoStep('step-export', 'completed');
+                        updateDemoStep('step-final', 'active');
+                    }, 2000);
+                    break;
+                case 'FORGE_TRAINING_STOPPED':
+                case 'FORGE_TRAINING_FAILED':
+                    setLinksAnimating(false);
+                    log("Training terminal event received: " + (event.action || event.type));
+                    // Synchronize page state with the authoritative backend status.
+                    updateLiveTrainingState();
+                    break;
+                case 'VIEW_UPDATED':
+                    if (event.action === 'DEMO_COMPLETED') {
+                        updateDemoStep('step-final', 'completed');
+                        log("E2E Demo Finished Successfully!");
+                        setTimeout(() => {
+                            document.getElementById('demo-panel').style.display = 'none';
+                        }, 5000);
+                    }
+                    break;
+            }
+        }
+
+        // Simple poll for events
+        let lastProcessedEventTime = 0;
+        setInterval(async () => {
+            if (activeSessionId) {
+                 // In a real system, we'd listen to the EventBus. Here we poll a recent events endpoint.
+                 try {
+                     const res = await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/events?runtime=SWT`);
+                     const events = await res.json();
+                     events.filter(e => e.timestamp > lastProcessedEventTime).forEach(e => {
+                         handleRuntimeEvent(e);
+                         lastProcessedEventTime = Math.max(lastProcessedEventTime, e.timestamp);
+                     });
+                 } catch(e) {}
+            } else {
+                 lastProcessedEventTime = Date.now();
+            }
+        }, 1000);
+
+        // Real-time training state synchronization: every 2s the page reads the
+        // authoritative backend telemetry and updates progress, metrics and the
+        // state-aware action buttons. No simulated values are ever rendered.
+        setInterval(() => {
+            updateLiveTrainingState();
+        }, 2000);
+
+        function showPaletteMenu(e) {
+            e.preventDefault();
+            const menu = document.getElementById('palette-context-menu');
+            menu.style.display = 'block';
+            menu.style.left = e.pageX + 'px';
+            menu.style.top = e.pageY + 'px';
+
+            window.onclick = () => menu.style.display = 'none';
+        }
+
+        async function loadTemplate(type) {
+            if (!activeSessionId) {
+                await createNewSessionWithTemplate(type);
+                return;
+            }
+            log(`Loading ${type} template into current session...`);
+            await fetch(getBaseUrl() + `/forge/session/${activeSessionId}/generate-architecture?runtime=SWT`, {
+                method: 'POST',
+                body: JSON.stringify({ modelType: type, isDemo: true })
+            });
+            startDemoAnimation();
+        }
+
+        async function startDemoAnimation() {
+            const session = sessions.find(s => s.id === activeSessionId);
+            if (session && session.modelType === 'SELF_EVO') {
+                log("Self-Evo Demo: Activating pipeline visualization...");
+                currentViz = 'SELF_EVO';
+                document.getElementById('viz-selector').value = 'SELF_EVO';
+                onVizChange();
+                return;
+            }
+
+            log("Starting demo flow simulation...");
+            const delay = 2000;
+
+            setTimeout(async () => {
+                log("Demo: Reviewing properties...");
+                await persistUiState('forge.workflow.status', 'ARCH_GENERATED'); // Already set but for UI
+                await fetchModel(activeSessionId);
+
+                setTimeout(async () => {
+                    log("Demo: Confirming properties...");
+                    await confirmProperties();
+
+                    setTimeout(async () => {
+                        log("Demo: Selecting dataset...");
+                        await onDatasetSelect('mnist');
+
+                        setTimeout(async () => {
+                            log("Demo: Starting training...");
+                            await startTraining();
+                        }, delay);
+                    }, delay);
+                }, delay);
+            }, delay);
+        }
+
+        async function createNewSessionWithTemplate(type) {
+             const name = prompt("Enter Session Name for " + type + " Demo:", type + " Demo");
+             if (!name) return;
+             try {
+                const res = await fetch(getBaseUrl() + `/forge/session?runtime=SWT`, {
+                    method: 'POST',
+                    body: JSON.stringify({ name: name, modelType: type, isDemo: true })
+                });
+                const data = await res.json();
+                await loadSessions();
+                selectSession(data.id);
+            } catch (e) { log(`Error: ${e.message}`); }
+        }
+
+        // --- Panel Maximize & Resize Actions ---
+        function toggleMaximizePanel(btn) {
+            const panel = btn.closest('.panel');
+            if (!panel) return;
+            panel.classList.toggle('maximized');
+            const isMax = panel.classList.contains('maximized');
+            btn.innerHTML = isMax ? '🗗' : '🗖';
+            btn.title = isMax ? 'Restore Panel' : 'Maximize Panel';
+        }
+
+        function initPanelActions() {
+            document.querySelectorAll('.panel').forEach(p => {
+                const h3 = p.querySelector('h3');
+                if (h3 && !h3.querySelector('.panel-actions')) {
+                    const actions = document.createElement('div');
+                    actions.className = 'panel-actions';
+                    actions.innerHTML = '<button class="panel-action-btn" onclick="toggleMaximizePanel(this)" title="Maximize Panel">🗖</button>';
+                    h3.appendChild(actions);
+                }
+            });
+        }
+
+        // --- Custom Copyable Modal Dialogs ---
+        let currentModalCopyText = "";
+
+        function showModalDialog({ title, content, isTable = false, rawCopyText = "" }) {
+            document.getElementById('modal-title').textContent = title || "Notification";
+            const bodyEl = document.getElementById('modal-body');
+
+            if (isTable || (typeof content === 'string' && content.trim().startsWith('<table'))) {
+                bodyEl.innerHTML = content;
+            } else {
+                bodyEl.innerText = typeof content === 'object' ? JSON.stringify(content, null, 2) : content;
+            }
+
+            currentModalCopyText = rawCopyText || (isTable ? bodyEl.innerText : (typeof content === 'string' ? content : JSON.stringify(content, null, 2)));
+
+            const feedback = document.getElementById('modal-copy-feedback');
+            if (feedback) feedback.style.display = 'none';
+
+            document.getElementById('custom-modal').style.display = 'flex';
+        }
+
+        function closeCustomModal() {
+            document.getElementById('custom-modal').style.display = 'none';
+        }
+
+        async function copyModalContent() {
+            try {
+                const textToCopy = currentModalCopyText || document.getElementById('modal-body').innerText;
+                await navigator.clipboard.writeText(textToCopy);
+                const feedback = document.getElementById('modal-copy-feedback');
+                if (feedback) {
+                    feedback.style.display = 'inline';
+                    setTimeout(() => { feedback.style.display = 'none'; }, 2500);
+                }
+            } catch (e) {
+                console.error("Failed to copy modal content:", e);
+            }
+        }
+
+        // --- Process Progress Bar & Real-Time Log View ---
+        let processLogBuffer = "";
+
+        function startProcess(title, initialStatus) {
+            document.getElementById('process-title').textContent = title || "Process Running";
+            document.getElementById('process-status-label').textContent = initialStatus || "Initializing...";
+            document.getElementById('process-progress-bar').style.width = "5%";
+            document.getElementById('process-progress-bar').textContent = "5%";
+            document.getElementById('process-footer-status').textContent = "Processing...";
+            processLogBuffer = `[${new Date().toLocaleTimeString()}] Starting process: ${title}\n`;
+            document.getElementById('process-log-output').textContent = processLogBuffer;
+            document.getElementById('process-copy-feedback').style.display = 'none';
+            document.getElementById('process-modal').style.display = 'flex';
+        }
+
+        function updateProcessProgress(percent, statusText) {
+            const bar = document.getElementById('process-progress-bar');
+            const p = Math.min(100, Math.max(0, Math.round(percent)));
+            bar.style.width = `${p}%`;
+            bar.textContent = `${p}%`;
+            if (statusText) {
+                document.getElementById('process-status-label').textContent = statusText;
+            }
+        }
+
+        function appendProcessLog(line) {
+            const time = new Date().toLocaleTimeString();
+            processLogBuffer += `[${time}] ${line}\n`;
+            const consoleEl = document.getElementById('process-log-output');
+            consoleEl.textContent = processLogBuffer;
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+
+        function finishProcess(statusText, isSuccess = true) {
+            updateProcessProgress(100, statusText);
+            document.getElementById('process-footer-status').textContent = isSuccess ? "Finished Successfully" : "Failed";
+            appendProcessLog(isSuccess ? "Process completed successfully." : "Process terminated with errors.");
+        }
+
+        function closeProcessModal() {
+            document.getElementById('process-modal').style.display = 'none';
+        }
+
+        async function copyProcessLogs() {
+            try {
+                await navigator.clipboard.writeText(processLogBuffer);
+                const feedback = document.getElementById('process-copy-feedback');
+                if (feedback) {
+                    feedback.style.display = 'inline';
+                    setTimeout(() => { feedback.style.display = 'none'; }, 2500);
+                }
+            } catch (e) {
+                console.error("Failed to copy process logs:", e);
+            }
+        }
+
+        // --- Dataset Combos Handler (FROM / WHAT / WHERE) ---
+        const DATASET_PRESETS = {
+            HUGGING_FACE: [
+                { id: "wikitext", name: "Salesforce/wikitext (Wikitext-2)", split: "train", type: "TEXT" },
+                { id: "huggingFaceFW/fineWeb", name: "huggingFaceFW/fineWeb (FineWeb-10B)", split: "train", type: "TEXT" },
+                { id: "HuggingFaceH4/ultrachat_200k", name: "HuggingFaceH4/ultrachat_200k (UltraChat)", split: "train_sft", type: "INSTRUCTION" },
+                { id: "bigcode/the-stack", name: "bigcode/the-stack (Code Stack)", split: "train", type: "CODE" },
+                { id: "gsm8k", name: "gsm8k (GSM8K Math Proofs)", split: "main", type: "REASONING" }
+            ],
+            EVO_CODEBASE: [
+                { id: ".", name: "Current EVO Git Repository (Code + Docs + RCP)", split: "main", type: "CODE" }
+            ],
+            LOCAL: [
+                { id: "forge-input/workspace", name: "forge-input/workspace (Local Workspace Source)", split: "main", type: "CODE" },
+                { id: "forge-input/documents", name: "forge-input/documents (PDF / Markdown Docs)", split: "main", type: "TEXT" }
+            ],
+            PROJECT: [
+                { id: "eu.kalafatic.evolution", name: "Project Source Code Tree (Java / XML / JSON)", split: "src", type: "CODE" }
+            ],
+            SYNTHETIC: [
+                { id: "synthetic-qa", name: "Synthetic Reasoning & QA Generator", split: "train", type: "REASONING" },
+                { id: "synthetic-code", name: "Synthetic Code Completion Generator", split: "train", type: "CODE" }
+            ]
+        };
+
+        function onDatasetFromChange() {
+            const fromVal = document.getElementById('dataset-from-combo').value;
+            const whereSelect = document.getElementById('dataset-where-combo');
+            whereSelect.innerHTML = "";
+
+            const presets = DATASET_PRESETS[fromVal] || DATASET_PRESETS.HUGGING_FACE;
+            presets.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id;
+                opt.textContent = p.name;
+                whereSelect.appendChild(opt);
+            });
+
+            const customOpt = document.createElement('option');
+            customOpt.value = "CUSTOM";
+            customOpt.textContent = "Custom / Manual Entry...";
+            whereSelect.appendChild(customOpt);
+
+            onDatasetWhereChange();
+        }
+
+        function onDatasetWhatChange() {
+            const whatVal = document.getElementById('dataset-what-combo').value;
+            log(`Selected dataset schema / domain: ${whatVal}`);
+        }
+
+        function onDatasetWhereChange() {
+            const whereVal = document.getElementById('dataset-where-combo').value;
+            const repoInput = document.getElementById('dataset-repo');
+            if (whereVal !== "CUSTOM") {
+                repoInput.value = whereVal;
+            }
+        }
+
+        // --- Structured Table Rendering Utilities ---
+        function renderTable(headers, rows, rawCopyText = "") {
+            let html = `<div class="table-toolbar">
+                <span style="font-size:0.8em; color:var(--text-dim);">${rows.length} record(s) loaded</span>
+                <button class="btn btn-sm btn-primary" onclick="copyModalContent()">📋 Copy Table (CSV/TSV)</button>
+            </div>`;
+            html += `<table class="data-table"><thead><tr>`;
+            headers.forEach(h => { html += `<th>${h}</th>`; });
+            html += `</tr></thead><tbody>`;
+
+            let tsvText = headers.join('\t') + '\n';
+            rows.forEach((row, idx) => {
+                html += `<tr>`;
+                const rowValues = [];
+                row.forEach(cell => {
+                    const strVal = String(cell !== undefined && cell !== null ? cell : "");
+                    rowValues.push(strVal.replace(/\t/g, ' '));
+                    html += `<td>${strVal}</td>`;
+                });
+                tsvText += rowValues.join('\t') + '\n';
+                html += `</tr>`;
+            });
+            html += `</tbody></table>`;
+
+            currentModalCopyText = rawCopyText || tsvText;
+            return html;
+        }
+
+        function renderDatasetPreviewTable(samples) {
+            if (!samples || !Array.isArray(samples) || samples.length === 0) {
+                return `<div style="padding:20px; text-align:center; color:var(--text-dim);">No preview samples available.</div>`;
+            }
+
+            const headers = ["#", "Sample Type", "Prompt / Content", "Response / Target", "Tokens", "Quality Score"];
+            const rows = samples.map((s, idx) => [
+                idx + 1,
+                s.sampleType || s.type || "TEXT",
+                s.content || s.text || s.prompt || JSON.stringify(s),
+                s.response || s.target || s.answer || "-",
+                s.tokenCount || s.tokens || "-",
+                s.qualityScore ? (s.qualityScore * 100).toFixed(1) + "%" : "100.0%"
+            ]);
+
+            return renderTable(headers, rows);
+        }
+
+        async function previewDatasetSamples() {
+            const repo = document.getElementById('dataset-repo').value.trim();
+            const split = document.getElementById('dataset-split').value.trim();
+            log(`Previewing dataset ${repo} (${split})...`);
+
+            startProcess(`Dataset Preview`, `Fetching samples for ${repo}...`);
+            appendProcessLog(`Connecting to dataset preview endpoint...`);
+            updateProcessProgress(30, `Querying dataset ${repo}...`);
+
+            try {
+                const res = await fetch(getBaseUrl() + `/forge/dataset/hf/preview?runtime=SWT`, {
+                    method: 'POST',
+                    body: JSON.stringify({ repository: repo, split: split, count: 5 })
+                });
+                updateProcessProgress(70, `Parsing preview samples...`);
+                const samples = await res.json();
+                appendProcessLog(`Successfully fetched ${samples.length} sample items.`);
+                finishProcess(`Loaded ${samples.length} sample(s).`, true);
+
+                const tableHtml = renderDatasetPreviewTable(samples);
+                showModalDialog({
+                    title: `Dataset Preview: ${repo} (${split})`,
+                    content: tableHtml,
+                    isTable: true
+                });
+            } catch (e) {
+                appendProcessLog(`Error fetching dataset preview: ${e.message}`);
+                finishProcess(`Preview failed`, false);
+                showModalDialog({
+                    title: `Preview Error`,
+                    content: `Failed to fetch dataset preview:\n${e.message}`
+                });
+            }
+        }
+
+        async function browseDatasetOutputDir() {
+            if (window.browseDirectory) {
+                const path = await window.browseDirectory();
+                if (path) {
+                    document.getElementById('dataset-output-dir').value = path;
+                }
+            }
+        }
+
+        async function downloadDataset() {
+            const sourceType = document.getElementById('dataset-from-combo') ? document.getElementById('dataset-from-combo').value : "HUGGING_FACE";
+            const repo = document.getElementById('dataset-repo').value.trim();
+            const split = document.getElementById('dataset-split').value.trim();
+            const maxSamples = parseInt(document.getElementById('dataset-max-samples').value) || 0;
+            const maxSizeMb = parseInt(document.getElementById('dataset-max-size-mb').value) || 500;
+            const maxBytes = maxSizeMb * 1024 * 1024;
+            const outputDir = document.getElementById('dataset-output-dir').value.trim();
+
+            startProcess(`Dataset Download: ${repo}`, `Initializing connection...`);
+            appendProcessLog(`Source: ${sourceType} | Repository: ${repo} | Split: ${split}`);
+            appendProcessLog(`Max Limit: ${maxSamples} samples | ${maxSizeMb} MB | Target Dir: ${outputDir}`);
+            updateProcessProgress(20, `Downloading ${repo}...`);
+
+            try {
+                const res = await fetch(getBaseUrl() + `/forge/dataset/prepare?runtime=SWT`, {
+                    method: 'POST',
+                    body: JSON.stringify({ sourceType, repository: repo, split, maxSamples, maxBytes, outputDir, downloadOnly: true })
+                });
+                updateProcessProgress(70, `Processing response...`);
+                const result = await res.json();
+
+                if (!res.ok || result.error) {
+                    const err = result.error || `HTTP ${res.status}`;
+                    appendProcessLog(`Download Error: ${err}`);
+                    finishProcess(`Download Failed`, false);
+                    showModalDialog({ title: "Dataset Download Failed", content: `Error downloading dataset:\n${err}` });
+                    return;
+                }
+
+                updateProcessProgress(100, `Download Complete!`);
+                appendProcessLog(`Saved artifact: ${result.artifactPath}`);
+                appendProcessLog(`Total accepted samples: ${result.totalAccepted}`);
+                finishProcess(`Downloaded ${result.totalAccepted} samples.`, true);
+
+                showModalDialog({
+                    title: "Dataset Download Completed",
+                    content: `Dataset downloaded successfully!\n\nDestination: ${result.artifactPath}\nSamples Accepted: ${result.totalAccepted}\nMax Limit (MB): ${maxSizeMb}`
+                });
+                await loadDatasetArtifactsList();
+            } catch (e) {
+                appendProcessLog(`Download exception: ${e.message}`);
+                finishProcess(`Download Error`, false);
+                showModalDialog({ title: "Download Error", content: e.message });
+            }
+        }
+
+        async function buildEvoDatasetArtifact() {
+            const sourceType = document.getElementById('dataset-from-combo') ? document.getElementById('dataset-from-combo').value : "HUGGING_FACE";
+            const repo = document.getElementById('dataset-repo').value.trim();
+            const split = document.getElementById('dataset-split').value.trim();
+            const maxSamples = parseInt(document.getElementById('dataset-max-samples').value) || 0;
+            const maxSizeMb = parseInt(document.getElementById('dataset-max-size-mb').value) || 500;
+            const maxBytes = maxSizeMb * 1024 * 1024;
+            const outputDir = document.getElementById('dataset-output-dir').value.trim();
+
+            startProcess(`Building .evodata Artifact`, `Cleaning, deduplicating and tokenizing...`);
+            appendProcessLog(`Source: ${sourceType} | Repo: ${repo} | Split: ${split}`);
+            appendProcessLog(`Building compressed .evodata artifact in ${outputDir}...`);
+            updateProcessProgress(25, `Extracting and processing training samples...`);
+
+            try {
+                const res = await fetch(getBaseUrl() + `/forge/dataset/prepare?runtime=SWT`, {
+                    method: 'POST',
+                    body: JSON.stringify({ sourceType, repository: repo, split, maxSamples, maxBytes, outputDir })
+                });
+                updateProcessProgress(75, `Finalizing .evodata artifact binary...`);
+                const result = await res.json();
+
+                if (!res.ok || result.error) {
+                    const err = result.error || `HTTP ${res.status}`;
+                    appendProcessLog(`Build Error: ${err}`);
+                    finishProcess(`Build Failed`, false);
+                    showModalDialog({ title: "Dataset Build Failed", content: `Error building .evodata:\n${err}` });
+                    return;
+                }
+
+                updateProcessProgress(100, `Build Complete!`);
+                appendProcessLog(`Artifact created: ${result.artifactPath}`);
+                appendProcessLog(`Total processed samples: ${result.totalAccepted}`);
+                finishProcess(`.evodata Ready: ${result.artifactPath}`, true);
+
+                showModalDialog({
+                    title: "EVO Dataset Built Successfully",
+                    content: `EVO Dataset (.evodata) built and validated!\n\nArtifact Path: ${result.artifactPath}\nAccepted Samples: ${result.totalAccepted}`
+                });
+                await loadDatasetArtifactsList();
+            } catch (e) {
+                appendProcessLog(`Build error: ${e.message}`);
+                finishProcess(`Build Error`, false);
+                showModalDialog({ title: "Build Error", content: e.message });
+            }
+        }
+
+        async function loadDatasetArtifactsList() {
+            try {
+                const res = await fetch(getBaseUrl() + `/forge/dataset/artifacts?runtime=SWT`);
+                const artifacts = await res.json();
+                const selector = document.getElementById('dataset-selector');
+                if (artifacts && artifacts.length > 0) {
+                    selector.innerHTML = '<option value="">Select...</option>';
+                    artifacts.forEach(a => {
+                        const opt = document.createElement('option');
+                        opt.value = a.path;
+                        opt.textContent = a.name + ` (${(a.size/1024).toFixed(1)} KB)`;
+                        selector.appendChild(opt);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        // Initialize panel action buttons on DOM ready and load
+        initPanelActions();
+        document.addEventListener('DOMContentLoaded', initPanelActions);
+        window.addEventListener('load', initPanelActions);
+
+        // --- Native data-guidance tooltips (no external component needed) ---
+        (function() {
+            let tip = null;
+            function hide() {
+                if (tip) { tip.remove(); tip = null; }
+            }
+            document.addEventListener('mouseover', function(e) {
+                const target = e.target && e.target.closest ? e.target.closest('[data-guidance]') : null;
+                hide();
+                if (!target) return;
+                tip = document.createElement('div');
+                tip.className = 'evo-tooltip';
+                tip.textContent = target.getAttribute('data-guidance');
+                document.body.appendChild(tip);
+                const r = target.getBoundingClientRect();
+                const tw = tip.offsetWidth;
+                const th = tip.offsetHeight;
+                let x = r.left;
+                let y = r.bottom + 6;
+                if (x + tw > window.innerWidth - 8) x = window.innerWidth - tw - 8;
+                if (y + th > window.innerHeight - 8) y = r.top - th - 6;
+                tip.style.left = Math.max(4, x) + 'px';
+                tip.style.top = Math.max(4, y) + 'px';
+            });
+            document.addEventListener('mouseout', function(e) {
+                if (e.target && e.target.closest && e.target.closest('[data-guidance]')) hide();
+            });
+            document.addEventListener('scroll', hide, true);
+        })();
+
+        // In the SWT Browser the page is loaded from a file:// URL: the
+        // header view links cannot resolve there, so navigation clicks are
+        // suppressed instead of navigating to a 404 page.
+        (function() {
+            const proto = window.location.protocol;
+            if (proto !== 'file:' && !proto.startsWith('bundle')) return;
+            document.querySelectorAll('.view-btn').forEach(function(a) {
+                a.addEventListener('click', function(e) { e.preventDefault(); });
+            });
+        })();
+
+        updateDemoTabActive();
+
+        // Notify SWT ready
+        if (window.logFunction) logFunction("ready");
+    </script>
+
+    <!-- CUSTOM COPYABLE MODAL DIALOG -->
+    <div id="custom-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modal-title">Dialog</h3>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button class="btn btn-sm btn-primary" onclick="copyModalContent()">📋 Copy Content</button>
+                    <button class="btn btn-sm" onclick="closeCustomModal()">✕</button>
+                </div>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Content or Table goes here -->
+            </div>
+            <div class="modal-footer">
+                <span id="modal-copy-feedback" style="color: var(--success); font-weight: bold; display: none;">Copied to clipboard!</span>
+                <button class="btn btn-sm" onclick="closeCustomModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROCESS PROGRESS & LIVE LOG MODAL -->
+    <div id="process-modal" class="modal-overlay" style="display:none;">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="process-title">Process Execution</h3>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <button class="btn btn-sm btn-primary" onclick="copyProcessLogs()">📋 Copy Logs</button>
+                    <button class="btn btn-sm" onclick="closeProcessModal()">✕</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div id="process-status-label" style="font-weight: bold; color: var(--accent); margin-bottom: 6px;">Initializing...</div>
+                <div style="background: #e0e0e0; border-radius: 4px; height: 22px; overflow: hidden; margin-bottom: 10px; border: 1px solid var(--border);">
+                    <div id="process-progress-bar" style="width: 0%; height: 100%; background: var(--accent); transition: width 0.3s; text-align: center; color: white; font-size: 0.8em; line-height: 22px; font-weight: bold;">0%</div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <label style="font-weight: bold; font-size: 0.8em; color: var(--text-dim);">Live Execution Output Log:</label>
+                    <span id="process-copy-feedback" style="color: var(--success); font-weight: bold; font-size: 0.8em; display: none;">Logs copied!</span>
+                </div>
+                <pre id="process-log-output" class="process-log-box"></pre>
+            </div>
+            <div class="modal-footer">
+                <span id="process-footer-status" style="font-size: 0.85em; color: var(--text-dim);">Running...</span>
+                <button id="process-close-btn" class="btn btn-sm btn-primary" onclick="closeProcessModal()">Close</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

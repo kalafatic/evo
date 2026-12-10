@@ -1,0 +1,42 @@
+/* Genome Visualization Styles - Workstation Theme */
+@import url("evo-style.css");
+
+.node {
+    cursor: pointer;
+}
+
+.node:hover rect {
+    stroke: var(--evo-primary) !important;
+    stroke-width: 2px !important;
+}
+
+.node rect {
+    stroke-width: 1.5px;
+    stroke: var(--evo-border-dark);
+    fill: var(--evo-surface);
+}
+
+.node text {
+    font-size: 11px;
+    fill: var(--evo-text);
+    pointer-events: none;
+    font-weight: 600;
+}
+
+.node-description {
+    font-size: 9px;
+    fill: var(--evo-text-secondary);
+    pointer-events: none;
+}
+
+.link {
+    stroke: var(--evo-border-dark);
+    stroke-width: 1.5px;
+    fill: none;
+}
+
+.link-label {
+    font-size: 8px;
+    fill: var(--evo-text-muted);
+    pointer-events: none;
+}

@@ -1,0 +1,135 @@
+{
+  "system_name": "AI Evolution Platform",
+  "version": "v1_090626",
+  "architecture_type": "Modular OSGi Monolith",
+  "entry_points": [
+    "eu.kalafatic.evolution.controller.orchestration.OrchestratorServiceImpl",
+    "eu.kalafatic.evolution.controller.orchestration.IterationManager",
+    "eu.kalafatic.evolution.view.application.Application"
+  ],
+  "modules": [
+    {
+      "name": "eu.kalafatic.utils",
+      "type": "infra",
+      "responsibilities": [
+        "Semantic annotations (@EvolutionComponent)",
+        "Repository-agnostic structural evidence extraction"
+      ],
+      "depends_on": [],
+      "exposes": [
+        "eu.kalafatic.utils.semantic",
+        "eu.kalafatic.utils.log"
+      ],
+      "mutation_safety": "stable"
+    },
+    {
+      "name": "eu.kalafatic.evolution.model",
+      "type": "core",
+      "responsibilities": [
+        "EMF-based system state definition",
+        "XMI persistence for orchestration sessions"
+      ],
+      "depends_on": [
+        "eu.kalafatic.utils"
+      ],
+      "exposes": [
+        "eu.kalafatic.evolution.model.orchestration"
+      ],
+      "mutation_safety": "stable"
+    },
+    {
+      "name": "eu.kalafatic.evolution.controller",
+      "type": "core",
+      "responsibilities": [
+        "Single-authority orchestration kernel",
+        "Darwinian variant spawning and diversity analysis",
+        "Capability-based extension registry"
+      ],
+      "depends_on": [
+        "eu.kalafatic.evolution.model",
+        "eu.kalafatic.utils"
+      ],
+      "exposes": [
+        "eu.kalafatic.evolution.controller.orchestration",
+        "eu.kalafatic.evolution.controller.kernel",
+        "eu.kalafatic.evolution.controller.engine"
+      ],
+      "mutation_safety": "semi-stable"
+    },
+    {
+      "name": "eu.kalafatic.evolution.selfdev.genome",
+      "type": "experimental",
+      "responsibilities": [
+        "Deterministic upgrade plan compilation",
+        "Cross-project knowledge materialization"
+      ],
+      "depends_on": [
+        "eu.kalafatic.evolution.controller",
+        "eu.kalafatic.evolution.model"
+      ],
+      "exposes": [
+        "eu.kalafatic.evolution.selfdev.genome"
+      ],
+      "mutation_safety": "experimental"
+    }
+  ],
+  "execution_flow": {
+    "core_loop": "Plan-Execute-Verify (PEV) loop via EvolutionPhaseMachine",
+    "data_flow": [
+      "User Intent -> Semantic Expansion -> Reality Grounding -> Darwin Spawning -> Winner Selection -> Patch Execution -> Validation"
+    ],
+    "event_flow": [
+      "Throttled category-based signaling (KERNEL, FLOW, AGENT, EXECUTION, UI, SUPERVISOR, WORKSPACE)"
+    ]
+  },
+  "darwin_model": {
+    "mutation_points": [
+      "Trajectory Blueprints (JSON-defined schemas)",
+      "Branch Variants (Divergent lineages)",
+      "AI Agent prompt instructions",
+      "Fitness scoring heuristics"
+    ],
+    "selection_mechanisms": [
+      "DarwinDiversityAnalyzer (10-dimension vector distance)",
+      "FitnessRanker (Significance + Information Density)",
+      "Manual DecisionResolver (Fuzzy ID mapping)"
+    ],
+    "fitness_criteria": [
+      "Build stability (Maven/Tycho)",
+      "Test pass rate (Surefire/Surefire Integration)",
+      "Semantic significance coefficient",
+      "Lineage continuity"
+    ],
+    "stable_invariants": [
+      "Single Transition Authority (IterationManager)",
+      "Thread-local session isolation (SessionBoundaryGuard)",
+      "Minimum 4-branch divergence mandate"
+    ]
+  },
+  "mediated_model": {
+    "core_concepts": [
+      "Evolutionary Trajectory",
+      "Target Reality Model",
+      "Semantic Dimension",
+      "Memory Decay"
+    ],
+    "abstract_flows": [
+      "Intent Expansion -> Darwin Iteration -> Mediated Export -> Final Convergence"
+    ],
+    "external_llm_view": "System is a state-controlled evolution kernel that manages coding trajectories through divergent exploration and validated selection."
+  },
+  "risk_map": {
+    "tight_coupling": [
+      "OSGi Require-Bundle hierarchy",
+      "SWT-dependent view logic"
+    ],
+    "hidden_state": [
+      "ThreadLocal session IDs in SessionBoundaryGuard",
+      "Singleton OrchestratorServiceImpl"
+    ],
+    "fragile_components": [
+      "LLM-generated JSON blueprint parsers",
+      "Tycho/Maven dependency resolution chains"
+    ]
+  }
+}

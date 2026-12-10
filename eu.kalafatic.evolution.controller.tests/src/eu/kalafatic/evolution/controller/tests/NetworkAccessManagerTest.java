@@ -1,0 +1,143 @@
+package eu.kalafatic.evolution.controller.tests;
+
+import static org.junit.Assert.*;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+import eu.kalafatic.evolution.controller.orchestration.selfdev.net.LinuxNetworkAccessProvider;
+import eu.kalafatic.evolution.controller.orchestration.selfdev.net.MacNetworkAccessProvider;
+import eu.kalafatic.evolution.controller.orchestration.selfdev.net.NetworkAccessManager;
+import eu.kalafatic.evolution.controller.orchestration.selfdev.net.NetworkAccessResult;
+import eu.kalafatic.evolution.controller.orchestration.selfdev.net.UnsupportedNetworkAccessProvider;
+import eu.kalafatic.evolution.controller.orchestration.selfdev.net.WindowsNetworkAccessProvider;
+
+public class NetworkAccessManagerTest {
+
+    @Rule
+    public TemporaryFolder tempFolder = new TemporaryFolder();
+
+    private File mockExe;
+
+    @Before
+    public void setUp() throws Exception {
+        mockExe = tempFolder.newFile("evo.exe");
+    }
+
+    @Test
+    public void testNetworkAccessResultBuilder() {
+        NetworkAccessResult res = new NetworkAccessResult.Builder()
+                .provider("TestProvider")
+                .executable(mockExe)
+                .ports("8787")
+                .scope("LOOPBACK")
+                .direction("INBOUND")
+                .ruleName("EVO Test Rule")
+                .success(true)
+                .supported(true)
+                .permissionCreated(true)
+                .message("Rule created successfully")
+                .build();
+
+        assertTrue(res.isSuccess());
+        assertTrue(res.isSupported());
+        assertTrue(res.isPermissionCreated());
+        assertFalse(res.isPermissionAlreadyPresent());
+        assertFalse(res.isRequiresElevation());
+        assertEquals("TestProvider", res.getProvider());
+        assertEquals(mockExe, res.getExecutable());
+        assertEquals("8787", res.getPorts());
+        assertEquals("LOOPBACK", res.getScope());
+        assertEquals("INBOUND", res.getDirection());
+        assertEquals("EVO Test Rule", res.getRuleName());
+        assertEquals("Rule created successfully", res.getMessage());
+    }
+
+    @Test
+    public void testLinuxAndMacProviders() {
+        LinuxNetworkAccessProvider linuxProvider = new LinuxNetworkAccessProvider();
+        assertEquals("LinuxNetworkAccessProvider", linuxProvider.getName());
+        NetworkAccessResult linuxRes = linuxProvider.prepareNetworkAccess(mockExe, 28080, null);
+        assertTrue(linuxRes.isSuccess());
+        assertTrue(linuxRes.isSupported());
+
+        MacNetworkAccessProvider macProvider = new MacNetworkAccessProvider();
+        assertEquals("MacNetworkAccessProvider", macProvider.getName());
+        NetworkAccessResult macRes = macProvider.prepareNetworkAccess(mockExe, 28080, null);
+        assertTrue(macRes.isSuccess());
+        assertTrue(macRes.isSupported());
+
+        UnsupportedNetworkAccessProvider unsupportedProvider = new UnsupportedNetworkAccessProvider();
+        NetworkAccessResult unsupRes = unsupportedProvider.prepareNetworkAccess(mockExe, 28080, null);
+        assertTrue(unsupRes.isSuccess());
+        assertFalse(unsupRes.isSupported());
+        assertTrue(unsupRes.isSkipped());
+    }
+
+    @Test
+    public void testWindowsProviderMissingExecutable() {
+        WindowsNetworkAccessProvider provider = new WindowsNetworkAccessProvider(command -> new WindowsNetworkAccessProvider.CommandResult(0, "", ""));
+        NetworkAccessResult res = provider.prepareNetworkAccess(new File(tempFolder.getRoot(), "non_existent.exe"), 28080, null);
+        assertFalse(res.isSuccess());
+        assertEquals("Executable file does not exist", res.getMessage());
+    }
+
+    @Test
+    public void testWindowsProviderRuleAlreadyExists() {
+        String exePath = mockExe.getAbsolutePath();
+        String jsonMatch = "[{\"Name\":\"EVO-SelfDev-Inbound-123456\",\"Enabled\":\"True\",\"Action\":\"Allow\",\"Direction\":\"Inbound\",\"Program\":\"" + exePath.replace("\\", "\\\\") + "\"}]";
+
+        List<String[]> executedCommands = new ArrayList<>();
+        WindowsNetworkAccessProvider.CommandRunner runner = command -> {
+            executedCommands.add(command);
+            return new WindowsNetworkAccessProvider.CommandResult(0, jsonMatch, "");
+        };
+
+        WindowsNetworkAccessProvider provider = new WindowsNetworkAccessProvider(runner);
+        NetworkAccessResult res = provider.prepareNetworkAccess(mockExe, 28080, null);
+
+        assertTrue(res.isSuccess());
+        assertTrue(res.isPermissionAlreadyPresent());
+        assertFalse(res.isPermissionCreated());
+        assertNotNull(res.getRuleName());
+    }
+
+    @Test
+    public void testWindowsProviderElevationErrorExplicitFailure() {
+        WindowsNetworkAccessProvider.CommandRunner runner = command -> {
+            String cmdStr = String.join(" ", command);
+            if (cmdStr.contains("Get-NetFirewallRule") || cmdStr.contains("show rule")) {
+                return new WindowsNetworkAccessProvider.CommandResult(1, "", "No rule");
+            }
+            return new WindowsNetworkAccessProvider.CommandResult(1, "", "Access is denied. Requested operation requires elevation.");
+        };
+
+        WindowsNetworkAccessProvider provider = new WindowsNetworkAccessProvider(runner);
+        NetworkAccessResult res = provider.prepareNetworkAccess(mockExe, 28080, null);
+
+        // Elevation error gracefully allows loopback execution while reporting elevation requirement
+        assertTrue(res.isSuccess());
+        assertTrue(res.isRequiresElevation());
+        assertFalse(res.isPermissionCreated());
+        assertTrue(res.getMessage().contains("administrator elevation requirement"));
+    }
+
+    @Test
+    public void testNetworkAccessManagerIntegration() {
+        NetworkAccessManager manager = NetworkAccessManager.getInstance();
+        manager.setProvider(new LinuxNetworkAccessProvider());
+
+        NetworkAccessResult res = manager.prepareNetworkAccess(mockExe, 28080, null);
+        assertTrue(res.isSuccess());
+        assertEquals("LinuxNetworkAccessProvider", res.getProvider());
+
+        // Restore default provider detection
+        manager.setProvider(null);
+    }
+}

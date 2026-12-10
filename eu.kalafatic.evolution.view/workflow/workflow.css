@@ -1,0 +1,343 @@
+/* Workflow Visualization Styles - Workstation Theme */
+:root {
+    --evo-bg: var(--evo-bg);
+    --evo-surface: #ffffff;
+    --evo-surface-alt: #f1f5f9;
+    --evo-border: var(--evo-border);
+    --evo-border-dark: #94a3b8;
+    --evo-text: #0f172a;
+    --evo-text-secondary: var(--evo-text-muted);
+    --evo-primary: var(--evo-primary);
+    --evo-success: var(--evo-success);
+    --evo-warning: #d97706;
+    --evo-danger: var(--evo-danger);
+    --evo-radius: 6px;
+    --evo-shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+    --evo-shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--evo-bg);
+    color: var(--evo-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 12px;
+}
+
+#workflow-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+#workflow-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    user-select: none;
+}
+
+/* Node Styling */
+.node {
+    cursor: pointer;
+    transition: transform 0.1s ease;
+}
+
+.node rect.node-box {
+    fill: var(--evo-surface);
+    stroke: var(--evo-border);
+    stroke-width: 1.5px;
+    rx: var(--evo-radius);
+    ry: var(--evo-radius);
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.05));
+    transition: all 0.2s ease;
+}
+
+.node:hover rect.node-box {
+    stroke: var(--evo-primary) !important;
+    stroke-width: 2px !important;
+    filter: drop-shadow(0 3px 6px rgba(37,99,235,0.15));
+}
+
+.node.selected rect.node-box {
+    stroke: var(--evo-primary) !important;
+    stroke-width: 2.5px !important;
+    filter: drop-shadow(0 0 0 3px rgba(37,99,235,0.25));
+}
+
+/* Status variants */
+.node.status-pending rect.node-box {
+    stroke: var(--evo-border-dark);
+    stroke-dasharray: 4,3;
+    fill: #fcfdfe;
+}
+
+.node.status-running rect.node-box {
+    stroke: var(--evo-primary);
+    stroke-width: 2px;
+    fill: #eff6ff;
+}
+
+.node.status-waiting rect.node-box,
+.node.status-waiting_user rect.node-box {
+    stroke: var(--evo-warning);
+    stroke-width: 2px;
+    fill: #fffbeb;
+}
+
+.node.status-done rect.node-box {
+    stroke: var(--evo-success);
+    stroke-width: 1.5px;
+    fill: #f0fdf4;
+}
+
+.node.status-failed rect.node-box {
+    stroke: var(--evo-danger);
+    stroke-width: 2px;
+    fill: #fef2f2;
+}
+
+/* Node Typography */
+.node text {
+    pointer-events: none;
+    font-family: inherit;
+}
+
+.node .node-type-icon {
+    font-size: 18px;
+    dominant-baseline: central;
+}
+
+.node .node-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    fill: var(--evo-text);
+}
+
+.node .node-subtitle {
+    font-size: 10px;
+    fill: var(--evo-text-secondary);
+}
+
+.node .badge-bg {
+    rx: 3px;
+    ry: 3px;
+}
+
+.node .badge-text {
+    font-size: 9px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+}
+
+/* Links */
+.link {
+    fill: none;
+    stroke: #94a3b8;
+    stroke-width: 1.5px;
+    transition: stroke 0.2s ease, stroke-width 0.2s ease;
+}
+
+.link.active {
+    stroke: var(--evo-primary);
+    stroke-width: 2px;
+    stroke-dasharray: 6,4;
+    animation: flowDash 1.2s linear infinite;
+}
+
+.link.done {
+    stroke: var(--evo-success);
+    stroke-width: 1.5px;
+}
+
+@keyframes flowDash {
+    to { stroke-dashoffset: -20; }
+}
+
+/* Action Buttons inside node */
+.action-btn {
+    cursor: pointer;
+    stroke: var(--evo-surface);
+    stroke-width: 1px;
+    transition: r 0.15s ease;
+}
+
+.action-btn:hover {
+    r: 7px;
+}
+
+.action-btn.continue { fill: var(--evo-success); }
+.action-btn.retry { fill: var(--evo-primary); }
+.action-btn.skip { fill: var(--evo-text-secondary); }
+.action-btn.inspect { fill: var(--evo-primary); }
+
+#controls {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    display: flex;
+    gap: 6px;
+    background: rgba(255,255,255,0.9);
+    padding: 4px;
+    border-radius: var(--evo-radius);
+    border: 1px solid var(--evo-border);
+    box-shadow: var(--evo-shadow-sm);
+}
+
+#controls button {
+    background: var(--evo-surface);
+    border: 1px solid var(--evo-border);
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--evo-text);
+    transition: all 0.15s ease;
+}
+
+#controls button:hover {
+    background: var(--evo-surface-alt);
+    border-color: var(--evo-border-dark);
+    color: var(--evo-primary);
+}
+
+/* Sidebar / Details Card */
+.details-card {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    width: 300px;
+    background: var(--evo-surface);
+    border: 1px solid var(--evo-border);
+    border-radius: 8px;
+    box-shadow: var(--evo-shadow-md);
+    z-index: 100;
+    font-size: 11px;
+    color: var(--evo-text);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100% - 40px);
+    overflow-y: auto;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.details-card.hidden {
+    transform: translateX(-340px);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--evo-border);
+    background: var(--evo-surface-alt);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+#details-title {
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--evo-text);
+}
+
+.close-details {
+    background: none;
+    border: none;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--evo-text-secondary);
+    padding: 0 4px;
+}
+
+.close-details:hover {
+    color: var(--evo-text);
+}
+
+#details-content {
+    padding: 14px;
+    overflow-y: auto;
+}
+
+.placeholder-text {
+    color: var(--evo-text-secondary);
+    font-style: italic;
+    margin: 0;
+}
+
+.metric-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed var(--evo-border);
+    align-items: center;
+}
+
+.metric-label {
+    font-weight: 500;
+    color: var(--evo-text-secondary);
+}
+
+.metric-value {
+    font-weight: 600;
+    color: var(--evo-text);
+    word-break: break-all;
+    text-align: right;
+    max-width: 170px;
+}
+
+.node-status-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.status-idle, .status-pending { background: #f1f5f9; color: #475569; }
+.status-running { background: #dbeafe; color: var(--evo-primary-hover); }
+.status-waiting, .status-waiting_user { background: var(--evo-warning-light); color: var(--evo-warning); }
+.status-done, .status-ready { background: #dcfce7; color: #15803d; }
+.status-failed { background: var(--evo-danger-light); color: var(--evo-danger); }
+
+.node-notes {
+    margin-top: 12px;
+    padding: 10px;
+    background: var(--evo-surface-alt);
+    border-left: 3px solid var(--evo-primary);
+    border-radius: 4px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--evo-text);
+}
+
+/* Tooltip Styles */
+.flow-tooltip {
+    pointer-events: none;
+    font-family: inherit;
+    line-height: 1.4;
+    transition: opacity 0.15s ease;
+}
+
+.flow-tooltip h4 {
+    margin: 0 0 6px 0;
+    font-size: 12px;
+    font-weight: 700;
+    border-bottom: 1px solid #475569;
+    padding-bottom: 4px;
+}
+
+.flow-tooltip p {
+    margin: 3px 0;
+}

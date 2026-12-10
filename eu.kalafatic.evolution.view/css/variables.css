@@ -1,0 +1,166 @@
+/* EVO Unified Theme Tokens & Legacy Map - AI Chat
+   UPM design standard (UniversalProjectManager/web/app.css). */
+:root {
+    /* UPM canonical tokens (light theme) */
+    --bg: #f4f6f9;
+    --bg2: #eceff4;
+    --panel: #ffffff;
+    --panel2: #f7f9fb;
+    --border: #d7dce4;
+    --border-strong: #c3cad5;
+    --text: #1b2434;
+    --muted: #5c6a7e;
+    --faint: #8b96a8;
+    --accent: #2f6bd8;
+    --accent-soft: #e8effa;
+    --ok: #1f8a4c;
+    --ok-soft: #e7f4ec;
+    --warn: #a86a00;
+    --warn-soft: #fdf3e2;
+    --err: #c23b2e;
+    --err-soft: #fbeceb;
+    --info: #2b7fbe;
+    --info-soft: #e7f1f9;
+    --sel: #e8effa;
+    --mono: "JetBrains Mono", "DejaVu Sans Mono", "Liberation Mono", monospace;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .06);
+
+    /* EVO compatibility aliases */
+    --evo-bg: var(--bg);
+    --evo-surface: var(--panel);
+    --evo-surface-alt: var(--panel2);
+    --evo-surface-hover: var(--bg2);
+    --evo-surface-selected: var(--sel);
+    --evo-border: var(--border);
+    --evo-border-dark: var(--border-strong);
+    --evo-border-focus: var(--accent);
+    --evo-text: var(--text);
+    --evo-text-secondary: var(--muted);
+    --evo-text-muted: var(--faint);
+    --evo-text-inverse: #ffffff;
+    --evo-font-family: "Inter", "Segoe UI", "DejaVu Sans", system-ui, sans-serif;
+    --evo-font-mono: var(--mono);
+    --evo-primary: var(--accent);
+    --evo-primary-hover: #2559ba;
+    --evo-primary-light: var(--accent-soft);
+    --evo-primary-border: var(--accent);
+    --evo-success: var(--ok);
+    --evo-success-hover: #1a7040;
+    --evo-success-light: var(--ok-soft);
+    --evo-warning: var(--warn);
+    --evo-warning-hover: #8a5600;
+    --evo-warning-light: var(--warn-soft);
+    --evo-danger: var(--err);
+    --evo-danger-hover: #a03227;
+    --evo-danger-light: var(--err-soft);
+    --evo-info: var(--info);
+    --evo-info-light: var(--info-soft);
+    --evo-radius: 5px;
+    --evo-shadow-sm: var(--shadow);
+    --evo-shadow-md: 0 4px 12px rgba(16, 24, 40, .10);
+
+    /* Legacy Variables Mapping for AI Chat Compatibility */
+    --bg-canvas: var(--evo-bg);
+    --border: var(--evo-border);
+    --user-bg: var(--evo-success-light);
+    /* Legacy Variables Mapping for AI Chat Compatibility */
+    --bg-canvas: var(--evo-bg);
+    --border: var(--evo-border);
+    --user-bg: var(--evo-success-light);
+    --user-border: var(--evo-success);
+    --user-text: var(--evo-success);
+    --ai-bg: var(--evo-surface);
+    --ai-text: var(--evo-text);
+
+    --planner-bg: var(--evo-info-light);
+    --planner-border: var(--evo-info);
+    --planner-text: var(--evo-info);
+
+    --architect-bg: var(--evo-success-light);
+    --architect-border: var(--evo-success);
+    --architect-text: var(--evo-success);
+
+    --javadev-bg: #f5f3ff;
+    --javadev-border: #ddd6fe;
+    --javadev-text: #5b21b6;
+
+    --tester-bg: var(--evo-warning-light);
+    --tester-border: var(--evo-warning);
+    --tester-text: var(--evo-warning);
+
+    --reviewer-bg: var(--evo-danger-light);
+    --reviewer-border: var(--evo-danger);
+    --reviewer-text: var(--evo-danger);
+
+    --analytic-bg: var(--evo-surface);
+    --analytic-border: var(--evo-border);
+    --analytic-text: var(--evo-text);
+
+    --general-bg: var(--evo-surface-alt);
+    --general-border: var(--evo-border);
+    --general-text: var(--evo-text);
+
+    --terminal-bg: var(--evo-bg);
+    --terminal-border: var(--evo-border);
+    --terminal-text: var(--evo-text);
+
+    --file-bg: var(--evo-success-light);
+    --file-border: var(--evo-success);
+    --file-text: var(--evo-success);
+
+    --maven-bg: var(--evo-warning-light);
+    --maven-border: var(--evo-warning);
+    --maven-text: var(--evo-warning);
+
+    --git-bg: var(--evo-primary-light);
+    --git-border: var(--evo-primary);
+    --git-text: var(--evo-primary);
+
+    --structure-bg: var(--evo-info-light);
+    --structure-border: var(--evo-info);
+    --structure-text: var(--evo-info);
+
+    --websearch-bg: #f5f3ff;
+    --websearch-border: #ede9fe;
+    --websearch-text: #5b21b6;
+
+    --quality-bg: var(--evo-danger-light);
+    --quality-border: var(--evo-danger);
+    --quality-text: var(--evo-danger);
+
+    --observability-bg: var(--evo-warning-light);
+    --observability-border: var(--evo-warning);
+    --observability-text: var(--evo-warning);
+
+    --orchestrator-bg: var(--evo-surface-alt);
+    --orchestrator-border: var(--evo-border-dark);
+    --orchestrator-text: var(--evo-text);
+
+    --final-response-bg: var(--evo-success-light);
+    --final-response-border: var(--evo-success);
+    --final-response-text: var(--evo-success);
+
+    --result-summary-bg: var(--evo-primary-light);
+    --result-summary-border: var(--evo-primary);
+    --result-summary-text: var(--evo-primary);
+
+    --tool-bg: var(--evo-surface-alt);
+    --tool-border: var(--evo-border);
+    --tool-text: var(--evo-text-secondary);
+
+    --waiting-bg: var(--evo-warning);
+    --waiting-border: var(--evo-warning-hover);
+    --waiting-text: var(--evo-text-inverse);
+
+    --error-bg: var(--evo-danger-light);
+    --error-border: var(--evo-danger);
+    --error-text: var(--evo-danger);
+
+    --thinking-bg: var(--evo-surface-alt);
+    --thinking-border: var(--evo-border-dark);
+    --thinking-text: var(--evo-text-secondary);
+
+    --response-bg: var(--evo-bg);
+    --response-border: var(--evo-border);
+    --response-text: var(--evo-text);
+}
